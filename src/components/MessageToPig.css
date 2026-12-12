@@ -1,4 +1,4 @@
-.message-to-pig-container {
+:where(.room-messageToPig) .message-to-pig-container {
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -7,7 +7,7 @@
   overflow-y: auto;
 }
 
-.message-header {
+:where(.room-messageToPig) .message-header {
   display: flex;
   align-items: center;
   padding: 15px 20px;
@@ -16,7 +16,7 @@
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
-.back-button {
+:where(.room-messageToPig) .back-button {
   background: none;
   border: none;
   color: white;
@@ -28,18 +28,18 @@
   transition: background-color 0.3s;
 }
 
-.back-button:hover {
+:where(.room-messageToPig) .back-button:hover {
   background-color: rgba(255, 255, 255, 0.2);
 }
 
-.message-title {
+:where(.room-messageToPig) .message-title {
   font-size: 24px;
   margin: 0;
   text-align: center;
   flex-grow: 1;
 }
 
-.message-content {
+:where(.room-messageToPig) .message-content {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -49,26 +49,26 @@
   text-align: center;
 }
 
-.birthday-message {
+:where(.room-messageToPig) .birthday-message {
   margin-bottom: 30px;
   max-width: 600px;
 }
 
-.birthday-message h2 {
+:where(.room-messageToPig) .birthday-message h2 {
   color: #ff6b8b;
   font-size: 32px;
   margin-bottom: 20px;
   text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
 }
 
-.birthday-message p {
+:where(.room-messageToPig) .birthday-message p {
   font-size: 20px;
   line-height: 1.6;
   margin: 15px 0;
   color: #333;
 }
 
-.image-container {
+:where(.room-messageToPig) .image-container {
   margin-top: 20px;
   border-radius: 15px;
   overflow: hidden;
@@ -76,7 +76,7 @@
   max-width: 90%;
 }
 
-.cc-oscar-image {
+:where(.room-messageToPig) .cc-oscar-image {
   width: 100%;
   height: auto;
   max-width: 500px;
@@ -85,21 +85,21 @@
   transition: transform 0.3s ease;
 }
 
-.cc-oscar-image:hover {
+:where(.room-messageToPig) .cc-oscar-image:hover {
   transform: scale(1.02);
 }
 
 /* 响应式设计 */
 @media (max-width: 768px) {
-  .birthday-message h2 {
+  :where(.room-messageToPig) .birthday-message h2 {
     font-size: 28px;
   }
   
-  .birthday-message p {
+  :where(.room-messageToPig) .birthday-message p {
     font-size: 18px;
   }
   
-  .message-content {
+  :where(.room-messageToPig) .message-content {
     padding: 20px 15px;
   }
 }

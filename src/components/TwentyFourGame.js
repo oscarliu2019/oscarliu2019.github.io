@@ -405,6 +405,7 @@ function TwentyFourGame({ onGoBack }) {
     <div className="game-rules">
       {chiikawaImage && <img src={chiikawaImage} alt="Chiikawa" className="game-image" />}
       <h2>和绵绵玩24点</h2>
+      <details><summary>查看玩法与规则</summary>
       <div className="rules-content">
         <p>单人模式规则：</p>
         <ul>
@@ -424,6 +425,7 @@ function TwentyFourGame({ onGoBack }) {
           <li>共5轮，得分高者获胜</li>
         </ul>
       </div>
+      </details>
       <div className="game-mode-buttons">
         <button onClick={startGame} className="start-button">单人模式</button>
         <button onClick={startBattle} className="battle-button">对战模式</button>

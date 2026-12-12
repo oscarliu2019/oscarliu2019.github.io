@@ -1,390 +1,506 @@
-body, html, #root, .App {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  width: 100%;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  background-color: #FFB6C1; /* 主背景色，与锁屏和游戏背景一致 */
-}
-
+html,
+body,
+#root,
 .App {
-  /* text-align: center; 已在各组件中处理 */
-  /* 移除原有的App-header等默认样式 */
-  overflow-x: hidden; /* 防止水平滚动 */
-}
-
-/* 通用对话框/Modal样式 */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5); /* 半透明遮罩 */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000; /*确保在最上层*/
-  padding: 20px; /* 添加内边距，防止边缘触摸 */
-  box-sizing: border-box;
-}
-
-.modal-content {
-  padding: 20px 30px;
-  border-radius: 15px;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-  text-align: center;
-  max-width: 90%;
-  max-height: 90vh; /* 限制最大高度，防止超出屏幕 */
-  overflow-y: auto; /* 允许垂直滚动 */
-  box-sizing: border-box;
-}
-
-/* 云朵气泡样式 */
-.cloud-bubble {
-  background-color: white; 
-  color: #87CEFA; /* Chiikawa蓝文字 */
-  border-radius: 30px; /* 更圆润的边角 */
-  padding: 25px 35px;
-  position: relative;
-  font-size: 1.2em;
-  font-weight: bold;
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
-  max-width: 90%; /* 限制最大宽度 */
-  box-sizing: border-box;
-}
-
-/* 音乐控制按钮组样式 */
-.music-controls {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  display: flex;
-  align-items: center;
-  background-color: rgba(255, 255, 255, 0.8);
-  border-radius: 25px;
-  padding: 8px 15px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-  z-index: 1001;
-  transition: all 0.3s ease;
-  max-width: 400px;
-}
-
-.current-music-info {
-  font-size: 0.8em;
-  color: #333;
-  margin-left: 8px;
-  margin-right: 8px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  flex: 1;
-  min-width: 60px;
-}
-
-.music-time-info {
-  display: flex;
-  align-items: center;
-  font-size: 0.7em;
-  color: #666;
-  font-family: monospace;
-  white-space: nowrap;
-}
-
-.time-separator {
-  margin: 0 4px;
-  color: #999;
-}
-
-/* 音乐进度条容器 */
-.music-progress-container {
-  position: fixed;
-  top: 70px;
-  right: 20px;
-  width: 200px;
-  background-color: rgba(255, 255, 255, 0.8);
-  border-radius: 15px;
-  padding: 10px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-  z-index: 1001;
-}
-
-.music-progress-bar {
-  position: relative;
-  width: 100%;
-  height: 6px;
-  background-color: #e0e0e0;
-  border-radius: 3px;
-  margin-bottom: 8px;
-}
-
-.music-progress-fill {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  background-color: #FFB6C1;
-  border-radius: 3px;
-  transition: width 0.1s linear;
-}
-
-.music-progress-slider {
-  position: absolute;
-  top: 0;
-  left: 0;
   width: 100%;
   height: 100%;
-  opacity: 0;
+  margin: 0;
+  background: #fff6ed;
+  color: #49323a;
+  font-family: 'PingFang SC', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.App {
+  overflow: auto;
+  overscroll-behavior-x: none;
+  position: relative;
+  --berry: #c73456;
+  --ink: #593343;
+  --paper: #fffdf7;
+  --line: #edcfbd;
+}
+.App button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   cursor: pointer;
-  z-index: 2;
 }
-
-.music-time-info {
+.App button:focus-visible,
+.App input:focus-visible {
+  outline: 3px solid #198477;
+  outline-offset: 2px;
+}
+.room {
+  min-height: 100dvh;
+  background:
+    radial-gradient(#efbbab55 1px, transparent 1.2px) 0 0 / 16px 16px,
+    #fff5e9;
+}
+.room-top,
+.radio > div {
   display: flex;
   justify-content: space-between;
-  font-size: 0.7em;
-  color: #666;
-  margin-top: 5px;
-}
-
-.current-time, .total-time {
-  font-family: monospace;
-}
-
-.music-control-button {
-  background: none;
-  border: none;
-  font-size: 1.2em;
-  cursor: pointer;
-  padding: 8px;
-  margin: 0 2px;
-  border-radius: 50%;
-  width: 36px;
-  height: 36px;
-  display: flex;
-  justify-content: center;
   align-items: center;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  gap: 8px;
 }
-
-.music-control-button:hover {
-  background-color: rgba(255, 182, 193, 0.5);
-  transform: scale(1.1);
-}
-
-.music-control-button:active {
-  transform: scale(0.95);
-}
-
-.play-button {
-  font-size: 1.4em;
-  margin: 0 4px;
-}
-
-/* 音乐切换按钮样式 (保留作为备用) */
-.music-toggle-button {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  padding: 10px 15px;
-  background-color: #FFB6C1; /* 浅粉 */
-  color: white;
-  border: none;
-  border-radius: 20px;
-  font-size: 0.9em;
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-  z-index: 1001; /* 比 modal-overlay 高一点，确保可见 */
-  transition: background-color 0.3s ease;
-  touch-action: manipulation; /* 提高触摸响应 */
-  display: none; /* 隐藏旧按钮，使用新的音乐控制组 */
-}
-
-.music-toggle-button:hover {
-  background-color: #f8a5b0;
-}
-
-/* 通用圆形按钮样式 (如果需要在App.css中定义) */
-.chiikawa-button {
-  background-color: #FFB6C1; /* 浅粉 */
-  color: white;
-  border: none;
-  padding: 10px 20px;
-  border-radius: 20px; /* 圆形 */
-  font-size: 1em;
-  font-weight: bold;
-  cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.1s ease;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-  touch-action: manipulation; /* 提高触摸响应 */
-}
-
-.chiikawa-button:hover {
-  background-color: #f8a5b0;
-}
-
-.chiikawa-button:active {
-  transform: scale(0.95);
-}
-
-/* 错误弹窗特定样式 */
-.error-modal-content {
-  background-color: #fff0f0; /* 淡红色背景 */
-  color: #d8000c; /* 深红色文字 */
-  border: 1px solid #d8000c;
-  padding: 20px 30px;
-  border-radius: 10px;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-  text-align: center;
-  max-width: 90%;
-  max-height: 90vh; /* 限制最大高度，防止超出屏幕 */
-  font-size: 1.1em;
-  overflow-y: auto; /* 允许垂直滚动 */
+.room-top {
+  height: 54px;
+  border-bottom: 1px solid var(--line);
+  background: #fffdf6;
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  padding: 0 max(12px, calc((100% - 940px) / 2));
+  color: var(--ink);
   box-sizing: border-box;
 }
-
-.error-modal-content p {
-  margin: 10px 0;
+.room-top b {
+  font-size: 16px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-
-.error-modal-content .modal-image {
-  max-width: 200px;
-  max-height: 200px;
+.room .room-top button,
+.radio button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  color: var(--berry);
+  border: none;
+  font: 700 14px system-ui;
+  padding: 0;
+  min-width: 42px;
+  min-height: 42px;
+}
+.radio-shade {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #3d1b3055;
+  z-index: 5000;
+  backdrop-filter: blur(6px);
+}
+.radio {
+  width: min(78vw, 330px);
+  padding: 18px 22px;
+  background: #fffcf4;
+  border: 2px solid #763740;
+  border-radius: 24px;
+  box-shadow: 0 6px #a35156;
+  color: #763740;
+}
+.radio input {
+  width: 100%;
+  accent-color: #d2375e;
+  margin: 18px 0;
+  height: 28px;
+}
+.radio > div:last-child {
+  justify-content: center;
+  gap: 20px;
+}
+.radio > div:last-child button {
+  background: #ffe6d9;
+  border-radius: 50%;
+}
+.radio > div:last-child button:nth-child(2) {
+  background: var(--berry);
+  color: white;
+  width: 56px;
+  height: 56px;
+}
+.park-loading {
+  padding: 15vh 20px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--berry);
+}
+.park-loading button {
+  padding: 12px;
+  margin: 12px;
+  border: none;
   border-radius: 10px;
-  margin-bottom: 15px;
 }
-
-/* 响应式设计 - 移动设备适配 */
-@media (max-width: 768px) {
-  .modal-content, .error-modal-content {
-    padding: 15px 20px;
-    max-width: 95%;
-  }
-  
-  .cloud-bubble {
-    padding: 20px 25px;
-    font-size: 1.1em;
-  }
-  
-  .music-controls {
-    top: 15px;
-    right: 15px;
-    padding: 6px 12px;
-    max-width: 300px;
-  }
-  
-  .music-progress-container {
-    top: 65px;
-    right: 15px;
-    width: 180px;
-    padding: 8px;
-  }
-  
-  .music-control-button {
-    width: 32px;
-    height: 32px;
-    font-size: 1em;
-    padding: 6px;
-  }
-  
-  .play-button {
-    font-size: 1.2em;
-  }
-  
-  .current-music-info {
-    font-size: 0.7em;
-    margin-left: 5px;
-    margin-right: 5px;
-  }
-  
-  .music-time-info {
-    font-size: 0.6em;
-  }
-  
-  .music-toggle-button {
-    top: 15px;
-    right: 15px;
-    padding: 8px 12px;
-    font-size: 0.8em;
-  }
-  
-  .chiikawa-button {
-    padding: 12px 18px;
-    font-size: 0.9em;
-  }
-  
-  .error-modal-content .modal-image {
-    max-width: 150px;
-    max-height: 150px;
+.room
+  :is(
+    .match-three-game,
+    .duiduipeng-game,
+    .seven-ghost-container,
+    .twenty-four-game,
+    .quiz-container,
+    .blackjack-container,
+    .message-to-pig-container,
+    .content-overlay
+  ) {
+  font-family: inherit;
+  box-sizing: border-box;
+  color: var(--ink);
+}
+.room
+  :is(
+    .game-grid,
+    .game-status,
+    .game-rules,
+    .game-play,
+    .game-over,
+    .game-table,
+    .menu-option,
+    .quiz-question-text
+  ) {
+  box-sizing: border-box;
+}
+.room .match-three-game,
+.room .seven-ghost-container,
+.room .twenty-four-game,
+.room .duiduipeng-game {
+  background: transparent;
+  min-height: calc(100dvh - 54px);
+  padding: 16px 12px;
+  height: auto;
+}
+.room .match-three-game {
+  justify-content: flex-start;
+  padding-top: clamp(10px, 9vh, 68px);
+}
+.room .game-status {
+  width: min(95vw, 620px);
+  margin-bottom: 12px;
+  gap: 7px;
+  align-items: center;
+  border: 1px solid var(--line);
+  box-shadow: 0 3px #efd5c4;
+  background: #fffffa;
+}
+.room .game-grid {
+  width: min(95vw, calc(100dvh - 210px), 620px);
+  height: auto;
+  aspect-ratio: 1;
+  padding: 4px;
+  gap: 3px;
+  background: #f1b0a4;
+  box-shadow: 0 5px #d18a7f;
+}
+.room .grid-cell {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.room .status-item {
+  color: var(--ink);
+  font-size: 15px;
+}
+.room .shuffle-button {
+  font-size: 14px;
+  background: #ffce6d;
+  padding: 10px 14px;
+}
+.room .blackjack-container,
+.room .quiz-container,
+.room .twenty-four-game :is(.game-play, .game-rules, .game-over) {
+  background: #fffefa;
+  box-shadow: 0 4px #efcabe;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  margin: 18px auto;
+  padding: 20px;
+  width: min(94%, 660px);
+}
+.room .twenty-four-game :is(.game-play, .game-rules, .game-over) {
+  margin: 0 auto;
+  width: min(100%, 560px);
+  padding: 16px;
+}
+.room .twenty-four-game .numbers-container,
+.room .twenty-four-game .controls-container,
+.room .twenty-four-game .operators-container {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.room .twenty-four-game .game-mode-buttons {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.room .twenty-four-game .game-info {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.room :is(.game-rules, .rules-screen, .difficulty-screen, .difficulty-selection-screen) .game-image {
+  width: 112px;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 28px;
+  border: 4px solid white;
+  box-shadow: 0 4px 16px #964d4528;
+  margin: 12px 0;
+}
+.room
+  :is(.twenty-four-game, .blackjack-container, .quiz-container, .menu-option, .duiduipeng-game)
+  :is(h1, h2),
+.room .seven-ghost-container .game-title,
+.room .content-overlay .game-title {
+  color: #753e46;
+  font-size: clamp(19px, 5vw, 25px);
+  margin: 10px 0 20px;
+  line-height: 1.35;
+}
+.room .blackjack-container details,
+.room .twenty-four-game details {
+  margin: 12px auto 20px;
+  background: #fff1e6;
+  border-radius: 14px;
+  padding: 12px 15px;
+  text-align: left;
+  max-width: 480px;
+}
+.room summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.room .blackjack-container li,
+.room .rules-content li {
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+.room .game-rules .rules-content {
+  margin: 10px auto;
+}
+.room .blackjack-container .blackjack-button:not(:disabled, .back-button),
+.room .sgg-button.difficulty-button,
+.room .game-rules button:not(.back-button),
+.room .start-game-button,
+.room .quiz-option-button:not(:disabled) {
+  background: var(--berry);
+  color: white;
+  min-height: 44px;
+  box-shadow: 0 3px #912841;
+  font-weight: 700;
+  border-radius: 16px;
+}
+.room .quiz-option-button:not(:disabled) {
+  background: #fff0e6;
+  color: #693d43;
+  box-shadow: 0 3px #efc0ad;
+  border: 1px solid #edc9b8;
+}
+.room .quiz-options {
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+.room .quiz-question-text {
+  background: #fff6df;
+  line-height: 1.6;
+  font-size: 18px;
+  border: none;
+  padding: 20px 14px;
+}
+.room .quiz-progress {
+  color: #925348;
+}
+.room .quiz-options button:active {
+  transform: translateY(2px);
+}
+.room .match-three-game > .back-button,
+.room .top-back-button,
+.room .game-header > .back-button,
+.room .quiz-main-back-button,
+.room .message-header,
+.room .content-overlay > .back-button,
+.room .blackjack-container > .back-button:last-child,
+.room .twenty-four-game > div > .back-button:last-child,
+.room .detective-back {
+  display: none;
+}
+.room .duiduipeng-game .game-table {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 470px;
+  gap: 10px;
+}
+.room .duiduipeng-game .card {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.room .duiduipeng-game .game-header {
+  margin: 0;
+  gap: 8px;
+  align-items: center;
+}
+.room .duiduipeng-game .game-header h1 {
+  margin: 0;
+}
+.room .duiduipeng-game .game-stats {
+  display: flex;
+  gap: 8px;
+  font-size: 14px;
+}
+.room .duiduipeng-game .game-message {
+  color: #993347;
+  min-height: 28px;
+  line-height: 1.5;
+}
+.room .seven-ghost-container .modal-buttons {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+.room .seven-ghost-container.playing-screen {
+  padding: 8px;
+}
+.room .seven-ghost-container .header-image {
+  display: none;
+}
+.room .detective-page,
+.room .turtle-page,
+.room .pinball,
+.room .message-to-pig-container {
+  padding-top: 14px;
+  min-height: calc(100dvh - 54px);
+}
+.room .message-to-pig-container,
+.room .what-to-eat-container {
+  height: calc(100dvh - 54px);
+  width: 100%;
+}
+.room .content-overlay .menu-option {
+  padding: 16px;
+  width: min(300px, 86vw);
+}
+.room .content-overlay .menu-options {
+  gap: 14px;
+}
+.room .content-overlay .option-image {
+  width: 94px;
+  height: 94px;
+}
+.room .user-input-screen .back-button {
+  position: static;
+}
+.room .pinball-game {
+  padding-top: 0;
+}
+.room .pinball-game .pinball-board {
+  height: calc(100dvh - 158px);
+}
+.room .pinball-select .pinball-pets small {
+  font-size: 10px;
+}
+.room .pinball-select .pinball-select-header > button,
+.room .pinball-game .pinball-hud > button:first-child {
+  visibility: hidden;
+}
+@media (max-width: 600px) {
+  .room .pinball-game .pinball-board {
+    height: calc(100dvh - 152px);
   }
 }
-
-@media (max-width: 480px) {
-  .modal-content, .error-modal-content {
-    padding: 10px 15px;
-    max-width: 98%;
+@media (prefers-reduced-motion: reduce) {
+  .App * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
-  
-  .cloud-bubble {
-    padding: 15px 20px;
-    font-size: 1em;
+}
+.room .game-grid .grid-row {
+  display: contents;
+}
+.room .quiz-next {
+  border: 0;
+  font: 700 16px system-ui;
+  border-radius: 18px;
+  color: white;
+  min-height: 45px;
+  background: var(--berry);
+  width: 100%;
+  margin-top: 12px;
+}
+.room .quiz-modal-content {
+  max-height: 82dvh;
+  overflow: auto;
+  background: #fffdf4;
+  box-sizing: border-box;
+}
+.room .turtle-library-header button:first-child {
+  display: none;
+}
+.room .turtle-library-header {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.room .turtle-library-header .turtle-random-button {
+  grid-column: auto;
+}
+.room .game-battle {
+  box-sizing: border-box;
+  padding: 15px;
+}
+.room .game-battle .game-header {
+  flex-direction: column;
+  margin-bottom: 12px;
+}
+.room .game-battle .battle-info {
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.room .game-battle .buzz-button {
+  font-size: 16px;
+  padding: 14px 8px;
+  max-width: 46%;
+}
+.room .twenty-four-game .game-play .game-header {
+  display: block;
+}
+.room .game-play .game-info {
+  justify-content: space-between;
+}
+.room .seven-ghost-container.playing-screen .game-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 7px;
+}
+.room .playing-screen .ai-area {
+  padding: 8px;
+}
+.room .playing-screen .ai-area p,
+.room .playing-screen .ai-area h3 {
+  font-size: 13px;
+  margin: 3px 0;
+}
+.room .playing-screen .human-player-area,
+.room .playing-screen .discard-pile-area {
+  grid-column: 1/-1;
+  padding: 10px;
+}
+.room .playing-screen .hand-cards {
+  gap: 4px;
+}
+.room .playing-screen .game-title,
+.room .game-screen .game-image {
+  display: none;
+}
+.room .playing-screen .discard-pile-area h3,
+.room .playing-screen .human-player-area h3 {
+  margin: 4px 0 12px;
+}
+.room .blackjack-container.game-screen {
+  padding: 10px;
+}
+.room .blackjack-container.game-screen .action-buttons {
+  flex-wrap: wrap;
+}
+.room .blackjack-container.game-screen .hand-area {
+  padding: 9px;
+}
+@media (max-width: 375px) {
+  .room .game-battle .battle-number {
+    width: 48px;
+    height: 48px;
   }
-  
-  .music-controls {
-    top: 10px;
-    right: 10px;
-    padding: 4px 8px;
-    max-width: 250px;
+  .room .twenty-four-game .game-mode-buttons button {
+    padding: 11px;
+    margin: 4px;
   }
-  
-  .music-progress-container {
-    top: 60px;
-    right: 10px;
-    width: 150px;
-    padding: 6px;
-  }
-  
-  .music-control-button {
-    width: 28px;
-    height: 28px;
-    font-size: 0.9em;
-    padding: 4px;
-  }
-  
-  .play-button {
-    font-size: 1.1em;
-  }
-  
-  .current-music-info {
-    font-size: 0.6em;
-    margin-left: 3px;
-    margin-right: 3px;
-    min-width: 40px;
-  }
-  
-  .music-time-info {
-    font-size: 0.5em;
-  }
-  
-  .music-toggle-button {
-    top: 10px;
-    right: 10px;
-    padding: 6px 10px;
-    font-size: 0.7em;
-  }
-  
-  .chiikawa-button {
-    padding: 10px 15px;
-    font-size: 0.8em;
-  }
-  
-  .error-modal-content .modal-image {
-    max-width: 120px;
-    max-height: 120px;
+  .room .game-play .number-button {
+    width: 51px;
   }
 }

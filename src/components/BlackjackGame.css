@@ -1,4 +1,4 @@
-.blackjack-container {
+:where(.room-blackjackGame) .blackjack-container {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -14,27 +14,27 @@
   overflow-x: hidden; /* 防止水平滚动 */
 }
 
-.blackjack-container h2 {
+:where(.room-blackjackGame) .blackjack-container h2 {
   color: #ff6347; /* Tomato red, for titles */
   margin-bottom: 20px;
   text-align: center;
   font-size: 1.8em; /* 稍微减小标题大小 */
 }
 
-.blackjack-container p,
-.blackjack-container li {
+:where(.room-blackjackGame) .blackjack-container p,
+:where(.room-blackjackGame) .blackjack-container li {
   font-size: 1em;
   line-height: 1.6;
   margin-bottom: 10px;
 }
 
-.blackjack-container ul, .blackjack-container ol {
+:where(.room-blackjackGame) .blackjack-container ul, :where(.room-blackjackGame) .blackjack-container ol {
   margin-left: 20px;
   margin-bottom: 15px;
   text-align: left;
 }
 
-.game-image {
+:where(.room-blackjackGame) .game-image {
   max-width: 150px;
   max-height: 150px;
   object-fit: contain;
@@ -43,12 +43,12 @@
 }
 
 /* Screens (Rules, Difficulty) */
-.rules-screen, .difficulty-screen {
+:where(.room-blackjackGame) .rules-screen, :where(.room-blackjackGame) .difficulty-screen {
   text-align: center;
   padding: 10px; /* 添加内边距 */
 }
 
-.difficulty-options {
+:where(.room-blackjackGame) .difficulty-options {
   margin: 20px 0;
   display: flex;
   flex-direction: column;
@@ -56,7 +56,7 @@
   gap: 15px;
 }
 
-.difficulty-description {
+:where(.room-blackjackGame) .difficulty-description {
   font-size: 0.9em;
   color: #555;
   margin-top: -10px; /* Pulls description closer to button */
@@ -66,7 +66,7 @@
 }
 
 /* Game Area */
-.game-area {
+:where(.room-blackjackGame) .game-area {
   display: flex;
   flex-direction: column; /* Stack dealer and player */
   align-items: center;
@@ -75,7 +75,7 @@
   gap: 20px;
 }
 
-.hand-area {
+:where(.room-blackjackGame) .hand-area {
   background-color: #fff;
   padding: 15px;
   border-radius: 10px;
@@ -85,14 +85,14 @@
   box-sizing: border-box;
 }
 
-.hand-area h3 {
+:where(.room-blackjackGame) .hand-area h3 {
   color: #4682b4; /* SteelBlue */
   font-size: 1.1em;
   margin-bottom: 10px;
   text-align: center;
 }
 
-.cards {
+:where(.room-blackjackGame) .cards {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -101,7 +101,7 @@
   min-height: 60px; /* Space for at least one row of cards */
 }
 
-.card {
+:where(.room-blackjackGame) .card {
   background-color: #fff;
   border: 1px solid #ccc;
   border-radius: 6px;
@@ -114,26 +114,26 @@
   touch-action: manipulation; /* 提高触摸响应 */
 }
 
-.card.hidden-card {
+:where(.room-blackjackGame) .card.hidden-card {
   background-color: #a9a9a9; /* DarkGray */
   color: #a9a9a9;
   border: 1px dashed #777;
 }
 
-.card-♥, .card-♦ {
+:where(.room-blackjackGame) .card-♥, :where(.room-blackjackGame) .card-♦ {
   color: #ff0000; /* Red for Hearts and Diamonds */
 }
 
-.card-♣, .card-♠ {
+:where(.room-blackjackGame) .card-♣, :where(.room-blackjackGame) .card-♠ {
   color: #000000; /* Black for Clubs and Spades */
 }
 
-.player-hand-area {
+:where(.room-blackjackGame) .player-hand-area {
   background-color: #f0fff0; /* Honeydew, slightly different for player */
 }
 
 /* Buttons */
-.blackjack-button {
+:where(.room-blackjackGame) .blackjack-button {
   background-color: #87cefa; /* LightSkyBlue */
   color: white;
   border: none;
@@ -148,62 +148,62 @@
   min-height: 44px; /* 最小触摸目标尺寸 */
 }
 
-.blackjack-button:hover {
+:where(.room-blackjackGame) .blackjack-button:hover {
   background-color: #76bde9;
 }
 
-.blackjack-button:active {
+:where(.room-blackjackGame) .blackjack-button:active {
   transform: scale(0.97);
 }
 
-.blackjack-button.back-button {
+:where(.room-blackjackGame) .blackjack-button.back-button {
   background-color: #ffb6c1; /* LightPink */
 }
 
-.blackjack-button.back-button:hover {
+:where(.room-blackjackGame) .blackjack-button.back-button:hover {
   background-color: #f8a5b0;
 }
 
-.blackjack-button.main-back-button {
+:where(.room-blackjackGame) .blackjack-button.main-back-button {
     margin-top: 20px; /* Add more space for the main back button in game screen */
 }
 
-.blackjack-button.simple-button {
+:where(.room-blackjackGame) .blackjack-button.simple-button {
   background-color: #90ee90; /* LightGreen */
 }
-.blackjack-button.simple-button:hover {
+:where(.room-blackjackGame) .blackjack-button.simple-button:hover {
   background-color: #78d878;
 }
 
-.blackjack-button.hard-button {
+:where(.room-blackjackGame) .blackjack-button.hard-button {
   background-color: #f08080; /* LightCoral */
 }
-.blackjack-button.hard-button:hover {
+:where(.room-blackjackGame) .blackjack-button.hard-button:hover {
   background-color: #e07070;
 }
 
-.blackjack-button.hit-button {
+:where(.room-blackjackGame) .blackjack-button.hit-button {
   background-color: #ffa500; /* Orange */
 }
-.blackjack-button.hit-button:hover {
+:where(.room-blackjackGame) .blackjack-button.hit-button:hover {
   background-color: #e69500;
 }
 
-.blackjack-button.stand-button {
+:where(.room-blackjackGame) .blackjack-button.stand-button {
   background-color: #4682b4; /* SteelBlue */
 }
-.blackjack-button.stand-button:hover {
+:where(.room-blackjackGame) .blackjack-button.stand-button:hover {
   background-color: #3a6d9a;
 }
 
-.blackjack-button.restart-button {
+:where(.room-blackjackGame) .blackjack-button.restart-button {
   background-color: #90ee90; /* LightGreen */
 }
-.blackjack-button.restart-button:hover {
+:where(.room-blackjackGame) .blackjack-button.restart-button:hover {
   background-color: #78d878;
 }
 
-.action-buttons {
+:where(.room-blackjackGame) .action-buttons {
   margin-top: 20px;
   display: flex;
   justify-content: center;
@@ -212,7 +212,7 @@
 }
 
 /* Messages */
-.game-message {
+:where(.room-blackjackGame) .game-message {
   font-size: 1.1em;
   color: #dc3545; /* Bootstrap danger color for important messages */
   font-weight: bold;
@@ -221,7 +221,7 @@
 }
 
 /* Dealer thinking state */
-.dealer-thinking {
+:where(.room-blackjackGame) .dealer-thinking {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -232,7 +232,7 @@
   border: 1px dashed #87cefa;
 }
 
-.dealer-thinking p {
+:where(.room-blackjackGame) .dealer-thinking p {
   font-size: 1.2em;
   color: #4682b4; /* Steel blue */
   font-weight: bold;
@@ -247,7 +247,7 @@
 }
 
 /* Game Over Modal (similar to QuizGame) */
-.game-over-modal {
+:where(.room-blackjackGame) .game-over-modal {
   position: fixed;
   top: 0;
   left: 0;
@@ -262,7 +262,7 @@
   box-sizing: border-box;
 }
 
-.modal-content {
+:where(.room-blackjackGame) .modal-content {
   background-color: white;
   padding: 30px;
   border-radius: 15px;
@@ -275,7 +275,7 @@
   box-sizing: border-box;
 }
 
-.modal-image {
+:where(.room-blackjackGame) .modal-image {
   max-width: 120px; /* Slightly smaller for game over modal */
   max-height: 120px;
   object-fit: contain;
@@ -283,25 +283,25 @@
   border-radius: 8px;
 }
 
-.modal-content h2 {
+:where(.room-blackjackGame) .modal-content h2 {
   color: #ff6347; /* Tomato red */
   margin-bottom: 10px;
 }
 
-.game-over-message {
+:where(.room-blackjackGame) .game-over-message {
   font-size: 1.2em;
   color: #333;
   margin-bottom: 15px;
   font-weight: bold;
 }
 
-.modal-content p {
+:where(.room-blackjackGame) .modal-content p {
   font-size: 1em;
   color: #555;
   margin-bottom: 8px;
 }
 
-.modal-buttons {
+:where(.room-blackjackGame) .modal-buttons {
     display: flex;
     justify-content: center;
     gap: 15px;
@@ -311,137 +311,137 @@
 
 /* 响应式设计 - 移动设备适配 */
 @media (max-width: 768px) {
-  .blackjack-container {
+  :where(.room-blackjackGame) .blackjack-container {
     padding: 15px;
     margin: 15px auto;
     max-width: 95%;
   }
   
-  .blackjack-container h2 {
+  :where(.room-blackjackGame) .blackjack-container h2 {
     font-size: 1.6em;
     margin-bottom: 15px;
   }
   
-  .hand-area {
+  :where(.room-blackjackGame) .hand-area {
     width: 95%;
     padding: 12px;
     min-height: 100px;
   }
   
-  .hand-area h3 {
+  :where(.room-blackjackGame) .hand-area h3 {
     font-size: 1em;
     margin-bottom: 8px;
   }
   
-  .card {
+  :where(.room-blackjackGame) .card {
     font-size: 1.3em;
     min-width: 35px;
     padding: 8px 6px;
   }
   
-  .cards {
+  :where(.room-blackjackGame) .cards {
     gap: 6px;
   }
   
-  .blackjack-button {
+  :where(.room-blackjackGame) .blackjack-button {
     padding: 10px 15px;
     font-size: 0.9em;
     margin: 3px;
   }
   
-  .action-buttons {
+  :where(.room-blackjackGame) .action-buttons {
     gap: 8px;
   }
   
-  .modal-content {
+  :where(.room-blackjackGame) .modal-content {
     padding: 20px;
     max-width: 90%;
   }
   
-  .modal-image {
+  :where(.room-blackjackGame) .modal-image {
     max-width: 100px;
     max-height: 100px;
   }
   
-  .dealer-thinking {
+  :where(.room-blackjackGame) .dealer-thinking {
     padding: 12px;
     margin-top: 15px;
   }
   
-  .dealer-thinking p {
+  :where(.room-blackjackGame) .dealer-thinking p {
     font-size: 1.1em;
   }
 }
 
 @media (max-width: 480px) {
-  .blackjack-container {
+  :where(.room-blackjackGame) .blackjack-container {
     padding: 10px;
     margin: 10px auto;
     max-width: 98%;
   }
   
-  .blackjack-container h2 {
+  :where(.room-blackjackGame) .blackjack-container h2 {
     font-size: 1.4em;
     margin-bottom: 12px;
   }
   
-  .game-area {
+  :where(.room-blackjackGame) .game-area {
     gap: 15px;
   }
   
-  .hand-area {
+  :where(.room-blackjackGame) .hand-area {
     width: 98%;
     padding: 10px;
     min-height: 90px;
   }
   
-  .hand-area h3 {
+  :where(.room-blackjackGame) .hand-area h3 {
     font-size: 0.9em;
     margin-bottom: 6px;
   }
   
-  .card {
+  :where(.room-blackjackGame) .card {
     font-size: 1.2em;
     min-width: 30px;
     padding: 6px 4px;
   }
   
-  .cards {
+  :where(.room-blackjackGame) .cards {
     gap: 4px;
   }
   
-  .blackjack-button {
+  :where(.room-blackjackGame) .blackjack-button {
     padding: 8px 12px;
     font-size: 0.8em;
     margin: 2px;
   }
   
-  .action-buttons {
+  :where(.room-blackjackGame) .action-buttons {
     gap: 5px;
     flex-direction: column; /* 垂直排列按钮 */
     align-items: center;
   }
   
-  .modal-content {
+  :where(.room-blackjackGame) .modal-content {
     padding: 15px;
     max-width: 95%;
   }
   
-  .modal-image {
+  :where(.room-blackjackGame) .modal-image {
     max-width: 80px;
     max-height: 80px;
   }
   
-  .dealer-thinking {
+  :where(.room-blackjackGame) .dealer-thinking {
     padding: 10px;
     margin-top: 10px;
   }
   
-  .dealer-thinking p {
+  :where(.room-blackjackGame) .dealer-thinking p {
     font-size: 1em;
   }
   
-  .modal-buttons {
+  :where(.room-blackjackGame) .modal-buttons {
     flex-direction: column;
     gap: 10px;
   }

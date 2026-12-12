@@ -1,0 +1,500 @@
+import * as T from 'three';
+import { carrier, shuttle, randomStream } from './ship';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+export const routes = ['日落航线', '极光航线', '夜航挑战'];
+const clamp = T.MathUtils.clamp;
+export const lanes = [
+  [0, -2, 1, 3, 0, -3, -1, 1],
+  [1, -3, 2, -2, -3, 2, 3, -2],
+  [-3, 3, -2, 2, -3, 2, -2, 3],
+];
+export const gateZ = (i) => 240 - i * 28;
+const altitude = (z) => 1.05 + Math.max(0, z - 7) * 0.071;
+export function hit(lane, x) {
+  return Math.abs(lane - x) <= 1.24;
+}
+const bgVertex = `
+varying vec3 ray;
+void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+`;
+const bgFragment = `
+uniform sampler2D noiseMap;
+uniform float season;
+uniform float t;
+uniform float flight;
+varying vec3 ray;
+float noise(vec2 p){return texture2D(noiseMap,p/256.).r;}
+float cloud(vec2 p){
+  return .49*noise(p)+.26*noise(p*2.03)+.15*noise(p*4.12)+.07*noise(p*8.14)+.03*noise(p*16.2);
+}
+void main(){
+ vec3 d=normalize(ray); d=normalize(d+vec3(0.,.185-.146*flight,0.));
+ float teal=step(.5,season)*(1.-step(1.5,season));
+ float night=step(1.5,season);
+ vec3 sun=normalize(vec3(-.15,.083,-1.));
+ float a=length(sun-d);
+ vec3 high=mix(vec3(.055,.16,.37),vec3(.025,.045,.19),night);
+ vec3 mid=mix(vec3(.24,.51,.76),vec3(.07,.62,.67),teal);
+ mid=mix(mid,vec3(.18,.08,.37),night);
+ vec3 rim=mix(vec3(1.,.739,.516),vec3(.59,.98,.95),teal);
+ rim=mix(rim,vec3(.92,.42,.73),night);
+ vec3 color=mix(rim,mid,smoothstep(-.03,.33,d.y));
+ color=mix(color,high,smoothstep(.18,.87,d.y));
+ float stars=pow(noise(d.xy*490.+d.z*320.),19.);
+ color+=stars*smoothstep(.16,.52,d.y)*1.5;
+ color+=(1.-night)*vec3(1.,.62,.29)*(.115/(.138+a*a*4.)+1.-smoothstep(.044,.046,a));
+ vec3 n=normalize(vec3(.81-.677*flight,.064+.179*flight,-.77));
+ vec3 u=normalize(cross(n,vec3(0.,1.,0.))), v=cross(u,n);
+ vec2 p=vec2(dot(d,u),dot(d,v))/.126;
+ p=mat2(.925,.38,-.38,.925)*p;
+ float r=length(p);
+ float ring=length(vec2(p.x,p.y*5.2));
+ if(dot(n,d)>0.){
+   color+=vec3(.22,.285,.46)*exp(-abs(r-1.)*6.);
+   if(r<1.){
+     float l=clamp(dot(vec3(p,sqrt(1.-r*r)),vec3(-.74,.38,.43)),0.,1.);
+     vec3 surface=mix(vec3(.12,.18,.4),vec3(1.,.78,.64),pow(l,.74));
+     surface+=.1*(cloud(vec2(p.x*1.5,p.y*33.))-.5);
+     color=mix(color,surface+vec3(.6,.84,1.)*pow(r,16.)*.6,.83);
+   }
+   if(ring>1.27&&ring<2.07&&(p.y<0.||r>1.)){
+     float glow=(.38+.19*sin(ring*175.)+.10*sin(ring*38.))*(ring<1.81||ring>1.84?1.:0.);
+     color=mix(color,vec3(1.,.91,.84),glow);
+   }
+ }
+ if(d.y<.03){
+    vec2 q=d.xz/max(.015,.03-d.y)*1.77+vec2(100.,t*.021);
+    float g=cloud(q), shade=cloud(q+.14);
+    vec3 dark=mix(vec3(.21,.32,.53),vec3(.14,.105,.25),night);
+    vec3 top=mix(vec3(.99,.87,.83),vec3(.55,.47,.77),night);
+    vec3 sea=mix(dark,top,smoothstep(.23,.7,g));
+    sea+=(g-shade)*1.8*rim;
+    sea=mix(sea,rim, .77*exp(-abs(d.y)*4.));
+    color=mix(color,sea,smoothstep(-.028,.03,-d.y));
+ }
+ gl_FragColor=vec4(color,1.);
+}`;
+
+function skyDome(rng) {
+  const noise = new T.DataTexture(
+    Uint8Array.from({ length: 65536 }, () => rng() * 256),
+    256,
+    256,
+    T.RedFormat,
+  );
+  noise.wrapS = noise.wrapT = T.RepeatWrapping;
+  noise.magFilter = noise.minFilter = T.LinearFilter;
+  noise.needsUpdate = true;
+  return new T.Mesh(
+    new T.BoxGeometry(1100, 1100, 1100),
+    new T.ShaderMaterial({
+      depthWrite: false,
+      side: T.BackSide,
+      uniforms: { flight: { value: 0 }, t: { value: 0 }, season: { value: 0 }, noiseMap: { value: noise } },
+      vertexShader: bgVertex,
+      fragmentShader: bgFragment,
+    }),
+  );
+}
+function spriteMap() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const ctx = c.getContext('2d'),
+    gr = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'white');
+  gr.addColorStop(0.2, '#ffffff99');
+  gr.addColorStop(0.6, '#ffffff28');
+  gr.addColorStop(1, '#ffffff00');
+  ctx.fillStyle = gr;
+  ctx.fillRect(0, 0, 128, 128);
+  return new T.CanvasTexture(c);
+}
+function pennant() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 192;
+  const g = canvas.getContext('2d');
+  g.fillStyle = '#172635';
+  g.font = '900 135px system-ui';
+  g.fillText('07', 10, 139);
+  g.font = '900 58px system-ui';
+  g.fillText('YUAN', 210, 91);
+  g.fillStyle = '#ff460e';
+  g.fillRect(210, 107, 216, 26);
+  const map = new T.CanvasTexture(canvas);
+  map.colorSpace = T.SRGBColorSpace;
+  map.anisotropy = 4;
+  return new T.Mesh(new T.PlaneGeometry(3.6, 1.34), new T.MeshBasicMaterial({ map, transparent: true }));
+}
+
+export function world(canvas, notify) {
+  const renderer = new T.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: false,
+    powerPreference: 'high-performance',
+  });
+  renderer.setPixelRatio(Math.min(1.8, window.devicePixelRatio || 1));
+  const scene = new T.Scene(),
+    rng = randomStream(1969),
+    camera = new T.PerspectiveCamera(44, 1, 0.08, 1100);
+  const sky = skyDome(rng);
+  scene.add(sky);
+  const { ship, rotors } = carrier();
+  scene.add(ship);
+  const key = new T.DirectionalLight(0xffddb5, 3.3);
+  key.position.set(-24, 21, -14);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFShadowMap;
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  Object.assign(key.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 76 });
+  key.shadow.camera.updateProjectionMatrix();
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.039;
+  scene.add(key);
+  scene.add(new T.HemisphereLight(0xcdeaff, 0x89768e, 1.38));
+  const rim = new T.DirectionalLight(0x83c9ff, 1.59);
+  rim.position.set(12, 7, 19);
+  scene.add(rim);
+  const glow = spriteMap();
+  function flare(obj, x, y, z, color, size, alpha = 1) {
+    const sprite = new T.Sprite(
+      new T.SpriteMaterial({
+        map: glow,
+        transparent: true,
+        color,
+        opacity: alpha,
+        blending: T.AdditiveBlending,
+        depthWrite: false,
+      }),
+    );
+    sprite.scale.setScalar(size);
+    sprite.position.set(x, y, z);
+    obj.add(sprite);
+    return sprite;
+  }
+  const lamps = [];
+  for (const s of [-1, 1]) {
+    lamps.push(flare(ship, s * 4.83, 2.816, 14.21, 0xff6245, 1.16));
+    for (const a of [1.205, 3.349]) {
+      const z = a > 2 ? 17.09 : 17.69;
+      flare(ship, s * a, -1.66, z, 0x39caff, 4.93, 0.78);
+      flare(ship, s * a, -1.66, z + 0.08, 0xafffff, 1.46, 1);
+    }
+    for (const z of [-9.28, 9.28]) flare(ship, s * 8.45, -2.75, z, 0x0ebeff, 8, 0.57);
+    const mark = pennant();
+    mark.position.set(s * 3.804, 0.165, -1.923);
+    mark.rotation.order = 'YXZ';
+    mark.rotation.x = -Math.PI / 2;
+    mark.rotation.y = (-s * Math.PI) / 2;
+    if (s < 0) ship.add(mark);
+    else {
+      mark.position.set(4.17, 1.071, 2.771);
+      mark.rotation.set(0, 0, 0);
+      mark.scale.set(0.49, 0.36, 1);
+      ship.add(mark);
+    }
+  }
+  lamps.push(flare(ship, 4.17, 6.065, 0.08, 0xff3310, 1.72));
+  const vapor = new T.Group();
+  scene.add(vapor);
+  const fogMat = new T.SpriteMaterial({ map: glow, color: 0xffe4dc, opacity: 0.34, depthWrite: false });
+  for (let i = 0; i < 140; i++) {
+    const p = new T.Sprite(fogMat);
+    p.position.set((rng() - 0.5) * 244, -14 - rng() * 13, rng() * 388 - 88);
+    p.scale.set(32 + rng() * 42, 12 + rng() * 18, 1);
+    vapor.add(p);
+  }
+  const motes = new T.BufferGeometry(),
+    pts = [];
+  for (let i = 0; i < 1350; i++) {
+    const z = rng() * 283;
+    pts.push((rng() - 0.5) * 45, altitude(z) + (rng() - 0.5) * 14, z);
+  }
+  motes.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
+  const specks = new T.Points(
+    motes,
+    new T.PointsMaterial({
+      color: 0xffedbb,
+      size: 0.066,
+      opacity: 0.74,
+      transparent: true,
+      depthWrite: false,
+    }),
+  );
+  scene.add(specks);
+  const pilot = shuttle();
+  scene.add(pilot);
+  for (const s of [-1, 1]) flare(pilot, s * 0.32, 0.052, 1.22, 0x45caff, 1.24, 0.9);
+  const escorts = [shuttle(), shuttle()];
+  escorts.forEach((p) => {
+    scene.add(p);
+    p.scale.setScalar(1.15);
+    flare(p, 0, 0, 1.16, 0x86ebff, 1.62);
+  });
+  const gates = lanes[0].map((_, i) => {
+    const gate = new T.Group();
+    const g = new T.Mesh(
+      new T.TorusGeometry(1.53, 0.105, 8, 56),
+      new T.MeshBasicMaterial({ color: 0xffcc65 }),
+    );
+    gate.add(g);
+    const band = new T.Mesh(
+      new T.TorusGeometry(1.72, 0.039, 6, 56),
+      new T.MeshBasicMaterial({ color: 0x18314e }),
+    );
+    gate.add(band);
+    for (let j = 0; j < 6; j++) {
+      const l = new T.Mesh(
+        new T.BoxGeometry(0.208, 0.368, 0.21),
+        new T.MeshStandardMaterial({ color: 0x223047 }),
+      );
+      const a = (j * Math.PI) / 3;
+      l.rotation.z = a;
+      l.position.set(-1.67 * Math.sin(a), 1.67 * Math.cos(a), 0);
+      gate.add(l);
+      flare(gate, l.position.x, l.position.y, 0.165, 0xffc439, 0.91);
+    }
+    const z = gateZ(i);
+    gate.position.set(0, altitude(z), z);
+    scene.add(gate);
+    return gate;
+  });
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.095;
+  controls.enablePan = false;
+  controls.maxPolarAngle = 1.91;
+  controls.minDistance = 10;
+  controls.maxDistance = 135;
+  controls.zoomSpeed = 1.1;
+  let route = 0,
+    mode = 'hangar',
+    speed = 0,
+    clock = 0,
+    x = 0,
+    z = 0,
+    goal = 0,
+    pointer = null,
+    last = 0,
+    frame,
+    aspect = 1,
+    base = 0,
+    passed = 0,
+    hits = 0,
+    feedback = '',
+    linger = 0,
+    course = 0;
+  const keys = new Set();
+  function report() {
+    notify({
+      mode,
+      route,
+      passed,
+      hits,
+      feedback,
+      goal,
+      x,
+      next: lanes[route][passed] ?? 0,
+      progress: clamp((274 - z) / 267, 0, 1),
+    });
+  }
+  function hangar() {
+    mode = 'hangar';
+    pilot.visible = false;
+    gates.forEach((o) => (o.visible = false));
+    controls.enabled = true;
+    controls.target.set(0, 0, 0);
+    controls.autoRotate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    controls.autoRotateSpeed = 0.55;
+    const distance = Math.max(41, 36.8 / Math.min(1.52, aspect));
+    camera.position.set(-0.596, 0.312, 0.807).normalize().multiplyScalar(distance);
+    controls.update();
+    report();
+  }
+  controls.addEventListener('start', () => {
+    controls.autoRotate = false;
+  });
+  function resize() {
+    const w = Math.max(1, canvas.clientWidth),
+      h = Math.max(1, canvas.clientHeight);
+    const start = base === 0;
+    aspect = w / h;
+    base = w;
+    camera.aspect = aspect;
+    camera.fov = aspect < 0.85 ? 57 : 44;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+    if (start || mode === 'hangar') hangar();
+  }
+  const ro = new ResizeObserver(resize);
+  ro.observe(canvas);
+  resize();
+  function season(n) {
+    route = n;
+    sky.material.uniforms.season.value = n;
+    key.color.set([0xffddb5, 0xbaffee, 0xff939d][n]);
+    rim.color.set([0x83c9ff, 0xb4b2ff, 0x628bff][n]);
+    fogMat.color.set([0xffe4dc, 0xc1f3ff, 0xbaaccd][n]);
+    report();
+  }
+  function start() {
+    mode = 'air';
+    controls.enabled = false;
+    pilot.visible = true;
+    goal = x = 0;
+    z = 274;
+    passed = hits = 0;
+    speed = [10.4, 12.7, 15][route];
+    feedback = '';
+    course = 0;
+    pointer = null;
+    keys.clear();
+    gates.forEach((g, i) => {
+      g.position.x = lanes[route][i];
+      g.visible = true;
+    });
+    report();
+  }
+  function steer(e) {
+    if (mode !== 'air' || z < 37) return;
+    const r = canvas.getBoundingClientRect();
+    goal = clamp((e.clientX - r.left - r.width / 2) / Math.min(0.106 * r.width, 0.157 * r.height), -4, 4);
+  }
+  function down(e) {
+    if (mode === 'air') {
+      pointer = e.pointerId;
+      canvas.setPointerCapture(pointer);
+      steer(e);
+    }
+  }
+  function move(e) {
+    if (pointer === e.pointerId) steer(e);
+  }
+  function release() {
+    pointer = null;
+  }
+  function pause() {
+    if (mode === 'air') {
+      mode = 'paused';
+      keys.clear();
+    } else if (mode === 'paused') mode = 'air';
+    report();
+  }
+  function visibility() {
+    if (document.hidden && mode === 'air') pause();
+  }
+  function keyDown(e) {
+    if (e.key === 'Escape' && mode !== 'hangar') {
+      pause();
+      return;
+    }
+    if (['ArrowRight', 'ArrowLeft', 'a', 'd'].includes(e.key)) {
+      keys.add(e.key);
+      e.preventDefault();
+    }
+  }
+  const keyUp = (e) => keys.delete(e.key);
+  canvas.addEventListener('pointerdown', down);
+  canvas.addEventListener('pointermove', move);
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+  window.addEventListener('keydown', keyDown);
+  window.addEventListener('keyup', keyUp);
+  document.addEventListener('visibilitychange', visibility);
+  function fly(dt) {
+    if (keys.has('ArrowRight') || keys.has('d')) goal = Math.min(4, goal + dt * 5.6);
+    if (keys.has('ArrowLeft') || keys.has('a')) goal = Math.max(-4, goal - dt * 5.6);
+    if (z < 37) goal = 0;
+    const vx = (goal - x) * (1 - Math.exp(-dt * 8));
+    x += vx;
+    z = Math.max(6, z - dt * speed * clamp((z - 4) / 24, 0.18, 1));
+    const y = altitude(z) - 0.75 * (1 - clamp((z - 6) / 13, 0, 1));
+    pilot.position.set(x, y, z);
+    pilot.rotation.z = T.MathUtils.damp(pilot.rotation.z, clamp((x - goal) * 0.39, -0.7, 0.7), 7, dt);
+    pilot.rotation.x = z > 14 ? -0.064 : 0;
+    if (passed < gates.length && z <= gateZ(passed)) {
+      const good = hit(lanes[route][passed], x);
+      gates[passed].visible = false;
+      passed++;
+      if (good) hits++;
+      feedback = good ? '穿越成功' : '错过航标';
+      linger = 0.79;
+    }
+    for (const g of gates) g.rotation.z += dt * 0.47;
+    if ((linger -= dt) < 0) feedback = '';
+    const follow = clamp((36 - z) / 30, 0, 1);
+    const dist = T.MathUtils.lerp(Math.max(6.5, 6.18 / Math.min(aspect, 1)), 5.5, follow * follow);
+    camera.position.set(x * 0.74 - follow * 3.3, y + dist * 0.228 + follow * 1.38, z + dist);
+    camera.lookAt(x * 0.83, y + 1.08 - follow * 1.67, z - 6.5 + follow * 7.1);
+    if (z === 6) {
+      mode = 'done';
+      feedback = '';
+    }
+    course += dt;
+    if (course > 0.049 || mode === 'done') {
+      report();
+      course = 0;
+    }
+  }
+  function loop(ms) {
+    frame = requestAnimationFrame(loop);
+    const dt = Math.min(0.066, Math.max(0, (ms - last) / 1000));
+    last = ms;
+    if (mode === 'paused' || document.hidden) return;
+    clock += dt;
+    rotors.forEach((r, i) => (r.rotation.y += (i % 2 ? 1 : -1) * dt * 1.82));
+    lamps.forEach(
+      (l, i) => (l.material.opacity = 0.35 + 0.65 * Math.pow(Math.abs(Math.sin(clock * 2 + i)), 12)),
+    );
+    escorts.forEach((e, i) => {
+      e.position.set(
+        (i ? 1 : -1) * (15 + Math.sin(clock * 0.38 + i)),
+        1 + Math.sin(clock * 0.65 + i),
+        5 + Math.sin(clock * 0.246 + i) * 8,
+      );
+      e.rotation.z = Math.sin(clock * 0.88 + i) * 0.12;
+    });
+    specks.visible = mode === 'air';
+    if (mode === 'hangar') controls.update(dt);
+    if (mode === 'air') fly(dt);
+    for (const p of vapor.children) {
+      p.position.z += dt * 1.5;
+      if (p.position.z > 302) p.position.z -= 390;
+    }
+    sky.material.uniforms.flight.value = mode === 'hangar' ? 0 : 1;
+    sky.position.copy(camera.position);
+    sky.material.uniforms.t.value = clock;
+    renderer.render(scene, camera);
+  }
+  frame = requestAnimationFrame(loop);
+  function dispose() {
+    cancelAnimationFrame(frame);
+    controls.dispose();
+    ro.disconnect();
+    window.removeEventListener('keydown', keyDown);
+    window.removeEventListener('keyup', keyUp);
+    document.removeEventListener('visibilitychange', visibility);
+    canvas.removeEventListener('pointerdown', down);
+    canvas.removeEventListener('pointermove', move);
+    canvas.removeEventListener('pointerup', release);
+    canvas.removeEventListener('pointercancel', release);
+    const geos = new Set(),
+      mats = new Set();
+    scene.traverse((o) => {
+      if (o.geometry) geos.add(o.geometry);
+      if (o.material) mats.add(o.material);
+    });
+    geos.forEach((g) => g.dispose());
+    mats.forEach((m) => {
+      m.map?.dispose();
+      m.dispose();
+    });
+    sky.material.uniforms.noiseMap.value.dispose();
+    key.shadow.dispose();
+    renderer.dispose();
+  }
+  return { hangar, start, season, pause, dispose };
+}

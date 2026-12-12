@@ -53,29 +53,17 @@ const QuizGame = ({ gameId, gameTitle, quizDataPath, onGoBack }) => {
     const selectedAnswerLetter = String.fromCharCode(65 + selectedOptionIndex);
     const correct = selectedAnswerLetter === currentQuestion.answer;
     
-    // 使用函数式更新确保状态一致性
-    setScore(currentScore => {
-      const newScore = correct ? currentScore + 1 : currentScore;
-      
-      setIsCorrect(correct);
-      setShowAnswer(true);
-      setFeedbackImage(getRandomImage());
+    if (correct) setScore(value=>value+1);
+    setIsCorrect(correct);
+    setShowAnswer(true);
+    setFeedbackImage(getRandomImage());
+  };
 
-      setTimeout(() => {
-        setShowAnswer(false);
-        setFeedbackImage(null);
-        setCurrentQuestionIndex(currentIndex => {
-          if (currentIndex < questions.length - 1) {
-            return currentIndex + 1;
-          } else {
-            setGameOver(true);
-            return currentIndex;
-          }
-        });
-      }, 3500); // 答案反馈显示3.5秒 (增加显示时间以阅读解析)
-      
-      return newScore;
-    });
+  const advance=()=>{
+    setShowAnswer(false);
+    setFeedbackImage(null);
+    if(currentQuestionIndex + 1 === questions.length) setGameOver(true);
+    else setCurrentQuestionIndex(i=>i+1);
   };
 
   const restartGame = () => {
@@ -128,11 +116,12 @@ const QuizGame = ({ gameId, gameTitle, quizDataPath, onGoBack }) => {
           {feedbackImage && <img src={feedbackImage} alt="Feedback" className="quiz-modal-image" />}
           <p>{isCorrect ? '答对啦！棒棒！' : '答错了哦，再接再厉！'}</p>
           {!isCorrect && questions[currentQuestionIndex] && (
-            <p className="quiz-correct-answer-text">正确答案是: {questions[currentQuestionIndex].answer.toUpperCase() /* Ensure uppercase for display */}</p>
+            <p className="quiz-correct-answer-text">正确答案是 {questions[currentQuestionIndex].options[questions[currentQuestionIndex].answer.toUpperCase().charCodeAt(0)-65]}</p>
           )}
           {questions[currentQuestionIndex] && questions[currentQuestionIndex].explanation && (
             <p className="quiz-explanation-text">解析: {questions[currentQuestionIndex].explanation}</p>
           )}
+          <button className="quiz-next" onClick={advance}>{currentQuestionIndex+1===questions.length?'查看成绩':'下一题'}</button>
         </div>
       </div>
     );

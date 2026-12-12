@@ -1,4 +1,4 @@
-.match-three-game {
+:where(.room-matchThree) .match-three-game {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -15,7 +15,7 @@
 
 
 
-.game-status {
+:where(.room-matchThree) .game-status {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -30,13 +30,13 @@
   /* width: calc(min(90vw, 90vh) - 20px); */ /* 尝试与 game-grid 宽度关联 */
 }
 
-.status-item {
+:where(.room-matchThree) .status-item {
   font-size: 1.2em;
   color: #87CEFA; /* 辅助色：Chiikawa蓝 */
   font-weight: bold;
 }
 
-.shuffle-button {
+:where(.room-matchThree) .shuffle-button {
   background-color: #FFD700; /* 金色按钮 */
   color: #333;
   border: none;
@@ -49,26 +49,26 @@
   box-shadow: 0 2px 5px rgba(0,0,0,0.2);
 }
 
-.shuffle-button:hover:not(:disabled) {
+:where(.room-matchThree) .shuffle-button:hover:not(:disabled) {
   background-color: #FFC700; /* 悬停时稍微深一点的金色 */
 }
 
-.shuffle-button:active:not(:disabled) {
+:where(.room-matchThree) .shuffle-button:active:not(:disabled) {
   transform: scale(0.95);
 }
 
-.shuffle-button:disabled {
+:where(.room-matchThree) .shuffle-button:disabled {
   background-color: #cccccc;
   color: #666666;
   cursor: not-allowed;
   box-shadow: none;
 }
 
-.status-item span[role="img"] {
+:where(.room-matchThree) .status-item span[role="img"] {
   margin-right: 5px;
 }
 
-.game-grid {
+:where(.room-matchThree) .game-grid {
   display: grid;
   grid-template-columns: repeat(9, 1fr);
   grid-template-rows: repeat(9, 1fr);
@@ -85,12 +85,12 @@
   box-shadow: 0 5px 15px rgba(0,0,0,0.2);
 }
 
-.grid-row {
+:where(.room-matchThree) .grid-row {
   /* ग्रिड लेआउट में पंक्ति की आवश्यकता नहीं है, सीधे सेल को ग्रिड में रखें */
   /* This class might not be strictly necessary with display: grid on parent */
 }
 
-.grid-cell {
+:where(.room-matchThree) .grid-cell {
   /* Ensure images fit within the cell and are centered */
   display: flex;
   justify-content: center;
@@ -107,7 +107,7 @@
   aspect-ratio: 1 / 1; /* 确保单元格是正方形 */
 }
 
-.grid-cell img {
+:where(.room-matchThree) .grid-cell img {
   position: absolute;
   width: 100%;
   height: 100%;
@@ -123,23 +123,23 @@
   margin: auto;
 }
 
-.grid-cell:hover {
+:where(.room-matchThree) .grid-cell:hover {
   transform: scale(1.05);
   background-color: #f0f0f0;
 }
 
-.grid-cell.selected {
+:where(.room-matchThree) .grid-cell.selected {
   outline: 3px solid #FFB6C1; /* 主色：浅粉 */
   box-shadow: 0 0 10px #FFB6C1;
 }
 
-.grid-cell.clearing {
+:where(.room-matchThree) .grid-cell.clearing {
   opacity: 0; /* 渐隐消失 */
   transform: scale(0.5);
   transition: opacity 0.5s ease, transform 0.5s ease;
 }
 
-.grid-cell.new {
+:where(.room-matchThree) .grid-cell.new {
   opacity: 0; /* 初始不可见 */
   transform: scale(0.5);
   animation: fadeIn 0.5s ease forwards;
@@ -157,7 +157,7 @@
 }
 
 /* Game Over Screen */
-.game-over-screen {
+:where(.room-matchThree) .game-over-screen {
   text-align: center;
   background-color: rgba(255, 255, 255, 0.95);
   padding: 30px;
@@ -166,13 +166,13 @@
   color: #333;
 }
 
-.game-over-screen h2 {
+:where(.room-matchThree) .game-over-screen h2 {
   color: #87CEFA; /* 辅助色：Chiikawa蓝 */
   font-size: 2.2em;
   margin-bottom: 15px;
 }
 
-.game-over-image {
+:where(.room-matchThree) .game-over-image {
   max-width: 200px;
   max-height: 200px;
   object-fit: contain;
@@ -180,19 +180,19 @@
   margin-bottom: 15px;
 }
 
-.game-over-screen .final-score {
+:where(.room-matchThree) .game-over-screen .final-score {
   font-size: 1.3em;
   margin-bottom: 10px;
   color: #FFB6C1; /* 主色：浅粉 */
 }
 
-.game-over-screen .evaluation {
+:where(.room-matchThree) .game-over-screen .evaluation {
   font-size: 1.1em;
   margin-bottom: 25px;
   color: #555;
 }
 
-.restart-button, .back-button {
+:where(.room-matchThree) .restart-button, :where(.room-matchThree) .back-button {
   background-color: #FFB6C1; /* 主色：浅粉 */
   color: white;
   border: none;
@@ -204,24 +204,24 @@
   margin: 0 10px;
 }
 
-.restart-button:hover, .back-button:hover {
+:where(.room-matchThree) .restart-button:hover, :where(.room-matchThree) .back-button:hover {
   background-color: #f8a5b0;
 }
 
-.restart-button:active, .back-button:active {
+:where(.room-matchThree) .restart-button:active, :where(.room-matchThree) .back-button:active {
   transform: scale(0.95); /* 按钮按压效果 */
 }
 
-.back-button {
+:where(.room-matchThree) .back-button {
   background-color: #87CEFA; /* 辅助色：Chiikawa蓝 */
 }
 
-.back-button:hover {
+:where(.room-matchThree) .back-button:hover {
   background-color: #76bde9;
 }
 
 /* Loading Overlay */
-.loading-overlay {
+:where(.room-matchThree) .loading-overlay {
   position: absolute;
   top: 0;
   left: 0;
@@ -234,7 +234,7 @@
   z-index: 10;
 }
 
-.loading-overlay p {
+:where(.room-matchThree) .loading-overlay p {
   font-size: 1.5em;
   color: #87CEFA;
   padding: 20px;
@@ -244,7 +244,7 @@
 }
 
 /* Popup Overlay & Content */
-.popup-overlay {
+:where(.room-matchThree) .popup-overlay {
   position: absolute;
   top: 0;
   left: 0;
@@ -257,7 +257,7 @@
   z-index: 20; /* Higher than loading overlay */
 }
 
-.popup-content {
+:where(.room-matchThree) .popup-content {
   background-color: white;
   padding: 25px;
   border-radius: 15px;
@@ -267,7 +267,7 @@
   max-width: 80%;
 }
 
-.popup-content p {
+:where(.room-matchThree) .popup-content p {
   font-size: 1.4em;
   color: #87CEFA; /* Chiikawa blue for text */
   margin-top: 15px;
@@ -277,7 +277,7 @@
 
 
 
-.popup-image {
+:where(.room-matchThree) .popup-image {
   max-width: 100px; /* Adjust as needed */
   max-height: 100px; /* Adjust as needed */
   border-radius: 10px;

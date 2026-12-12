@@ -305,6 +305,7 @@ function BlackjackGame({ onGoBack }) {
         {chiikawaImage && <img src={chiikawaImage} alt="Chiikawa" className="game-image" />}
         <h2>欢迎来到21点游戏！</h2>
         <p><strong>游戏目标：</strong>你的手牌点数需要尽可能接近21点，但不能超过21点，并且比庄家的点数大。</p>
+      <details><summary>查看玩法与规则</summary>
         <p><strong>点数计算：</strong></p>
         <ul>
           <li>A可以算作1点或11点，系统会自动选择最优值。</li>
@@ -320,6 +321,7 @@ function BlackjackGame({ onGoBack }) {
           <li>如果你选择"停牌"，庄家会亮出暗牌并根据规则要牌（通常是直到17点或以上）。</li>
           <li>比较双方点数，更接近21点且未爆牌者胜。</li>
         </ol>
+      </details>
         <button onClick={() => setGameState('difficulty')} className="blackjack-button">我明白了，选择难度</button>
         <button onClick={onGoBack} className="blackjack-button back-button">返回大厅</button>
       </div>

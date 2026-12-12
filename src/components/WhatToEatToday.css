@@ -1,4 +1,4 @@
-.what-to-eat-container {
+:where(.room-whatToEatToday) .what-to-eat-container {
   position: relative;
   width: 100vw;
   height: 100vh;
@@ -10,7 +10,7 @@
   overflow: hidden;
 }
 
-.content-overlay {
+:where(.room-whatToEatToday) .content-overlay {
   position: relative;
   width: 100%;
   height: 100%;
@@ -23,7 +23,7 @@
   overflow-y: auto;
 }
 
-.back-button {
+:where(.room-whatToEatToday) .back-button {
   position: absolute;
   top: 20px;
   left: 20px;
@@ -38,11 +38,11 @@
   transition: background-color 0.3s ease;
 }
 
-.back-button:hover {
+:where(.room-whatToEatToday) .back-button:hover {
   background-color: #FFA0B4;
 }
 
-.game-title {
+:where(.room-whatToEatToday) .game-title {
   color: #87CEFA;
   font-size: 2.5em;
   margin: 40px 0 30px;
@@ -51,7 +51,7 @@
 }
 
 /* 菜单样式 */
-.menu-screen {
+:where(.room-whatToEatToday) .menu-screen {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -59,7 +59,7 @@
   max-width: 800px;
 }
 
-.menu-options {
+:where(.room-whatToEatToday) .menu-options {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -67,7 +67,7 @@
   margin-top: 20px;
 }
 
-.menu-option {
+:where(.room-whatToEatToday) .menu-option {
   background-color: white;
   border-radius: 15px;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
@@ -78,12 +78,12 @@
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.menu-option:hover {
+:where(.room-whatToEatToday) .menu-option:hover {
   transform: translateY(-5px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
 }
 
-.option-image {
+:where(.room-whatToEatToday) .option-image {
   width: 120px;
   height: 120px;
   object-fit: cover;
@@ -91,20 +91,20 @@
   margin-bottom: 15px;
 }
 
-.menu-option h2 {
+:where(.room-whatToEatToday) .menu-option h2 {
   color: #87CEFA;
   margin: 10px 0;
   font-size: 1.5em;
 }
 
-.menu-option p {
+:where(.room-whatToEatToday) .menu-option p {
   color: #666;
   font-size: 1em;
   line-height: 1.4;
 }
 
 /* 用户输入样式 */
-.user-input-screen {
+:where(.room-whatToEatToday) .user-input-screen {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -112,14 +112,14 @@
   max-width: 600px;
 }
 
-.input-container {
+:where(.room-whatToEatToday) .input-container {
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-.food-input {
+:where(.room-whatToEatToday) .food-input {
   width: 100%;
   padding: 15px;
   border: 2px solid #87CEFA;
@@ -130,14 +130,14 @@
   font-family: inherit;
 }
 
-.button-group {
+:where(.room-whatToEatToday) .button-group {
   display: flex;
   gap: 15px;
   justify-content: center;
   flex-wrap: wrap;
 }
 
-.submit-button, .spin-button, .restart-button {
+:where(.room-whatToEatToday) .submit-button, :where(.room-whatToEatToday) .spin-button, :where(.room-whatToEatToday) .restart-button {
   background-color: #87CEFA;
   color: white;
   border: none;
@@ -148,17 +148,17 @@
   transition: background-color 0.3s ease;
 }
 
-.submit-button:hover, .spin-button:hover, .restart-button:hover {
+:where(.room-whatToEatToday) .submit-button:hover, :where(.room-whatToEatToday) .spin-button:hover, :where(.room-whatToEatToday) .restart-button:hover {
   background-color: #6BB6D6;
 }
 
-.submit-button:disabled {
+:where(.room-whatToEatToday) .submit-button:disabled {
   background-color: #CCCCCC;
   cursor: not-allowed;
 }
 
 /* 选择屏幕样式 */
-.selection-screen {
+:where(.room-whatToEatToday) .selection-screen {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -166,7 +166,7 @@
   max-width: 800px;
 }
 
-.options-display {
+:where(.room-whatToEatToday) .options-display {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -175,7 +175,7 @@
   width: 100%;
 }
 
-.option-item {
+:where(.room-whatToEatToday) .option-item {
   background-color: white;
   border-radius: 15px;
   padding: 15px 20px;
@@ -185,19 +185,19 @@
   transition: transform 0.3s ease, background-color 0.3s ease;
 }
 
-.option-item.highlighted {
+:where(.room-whatToEatToday) .option-item.highlighted {
   background-color: #87CEFA;
   color: white;
   transform: scale(1.1);
   box-shadow: 0 5px 15px rgba(135, 206, 250, 0.4);
 }
 
-.result-container {
+:where(.room-whatToEatToday) .result-container {
   text-align: center;
   margin: 20px 0;
 }
 
-.result {
+:where(.room-whatToEatToday) .result {
   color: #FF6B6B;
   font-size: 2em;
   font-weight: bold;
@@ -214,7 +214,7 @@
   }
 }
 
-.result-image img {
+:where(.room-whatToEatToday) .result-image img {
   width: 150px;
   height: 150px;
   object-fit: cover;
@@ -233,7 +233,7 @@
 }
 
 /* 结果弹窗样式 */
-.result-modal-overlay {
+:where(.room-whatToEatToday) .result-modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
@@ -246,7 +246,7 @@
   z-index: 1000;
 }
 
-.result-modal {
+:where(.room-whatToEatToday) .result-modal {
   background-color: white;
   border-radius: 20px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
@@ -268,19 +268,19 @@
   }
 }
 
-.result-modal-content {
+:where(.room-whatToEatToday) .result-modal-content {
   padding: 30px;
   text-align: center;
 }
 
-.modal-buttons {
+:where(.room-whatToEatToday) .modal-buttons {
   display: flex;
   gap: 15px;
   justify-content: center;
   margin-top: 20px;
 }
 
-.close-modal-button {
+:where(.room-whatToEatToday) .close-modal-button {
   background-color: #FFB6C1;
   color: white;
   border: none;
@@ -291,141 +291,141 @@
   transition: background-color 0.3s ease;
 }
 
-.close-modal-button:hover {
+:where(.room-whatToEatToday) .close-modal-button:hover {
   background-color: #FFA0B4;
 }
 
 /* 响应式设计 */
 @media (max-width: 768px) {
-  .game-title {
+  :where(.room-whatToEatToday) .game-title {
     font-size: 2em;
     margin: 30px 0 20px;
   }
   
-  .menu-options {
+  :where(.room-whatToEatToday) .menu-options {
     gap: 20px;
   }
   
-  .menu-option {
+  :where(.room-whatToEatToday) .menu-option {
     width: 250px;
     padding: 20px;
   }
   
-  .option-image {
+  :where(.room-whatToEatToday) .option-image {
     width: 100px;
     height: 100px;
   }
   
-  .menu-option h2 {
+  :where(.room-whatToEatToday) .menu-option h2 {
     font-size: 1.3em;
   }
   
-  .menu-option p {
+  :where(.room-whatToEatToday) .menu-option p {
     font-size: 0.9em;
   }
   
-  .food-input {
+  :where(.room-whatToEatToday) .food-input {
     font-size: 1em;
   }
   
-  .options-display {
+  :where(.room-whatToEatToday) .options-display {
     gap: 10px;
   }
   
-  .option-item {
+  :where(.room-whatToEatToday) .option-item {
     padding: 12px 15px;
     font-size: 1em;
   }
   
-  .result {
+  :where(.room-whatToEatToday) .result {
     font-size: 1.5em;
   }
   
-  .result-image img {
+  :where(.room-whatToEatToday) .result-image img {
     width: 120px;
     height: 120px;
   }
 }
 
 @media (max-width: 480px) {
-  .game-title {
+  :where(.room-whatToEatToday) .game-title {
     font-size: 1.8em;
     margin: 20px 0 15px;
   }
   
-  .menu-options {
+  :where(.room-whatToEatToday) .menu-options {
     flex-direction: column;
     align-items: center;
     gap: 15px;
   }
   
-  .menu-option {
+  :where(.room-whatToEatToday) .menu-option {
     width: 90%;
     max-width: 300px;
     padding: 15px;
   }
   
-  .option-image {
+  :where(.room-whatToEatToday) .option-image {
     width: 80px;
     height: 80px;
   }
   
-  .menu-option h2 {
+  :where(.room-whatToEatToday) .menu-option h2 {
     font-size: 1.2em;
   }
   
-  .menu-option p {
+  :where(.room-whatToEatToday) .menu-option p {
     font-size: 0.8em;
   }
   
-  .food-input {
+  :where(.room-whatToEatToday) .food-input {
     font-size: 0.9em;
     padding: 12px;
   }
   
-  .options-display {
+  :where(.room-whatToEatToday) .options-display {
     gap: 8px;
   }
   
-  .option-item {
+  :where(.room-whatToEatToday) .option-item {
     padding: 10px 12px;
     font-size: 0.9em;
   }
   
-  .result {
+  :where(.room-whatToEatToday) .result {
     font-size: 1.3em;
   }
   
-  .result-image img {
+  :where(.room-whatToEatToday) .result-image img {
     width: 100px;
     height: 100px;
   }
   
-  .button-group {
+  :where(.room-whatToEatToday) .button-group {
     flex-direction: column;
     width: 100%;
   }
   
-  .submit-button, .spin-button, .restart-button, .back-button {
+  :where(.room-whatToEatToday) .submit-button, :where(.room-whatToEatToday) .spin-button, :where(.room-whatToEatToday) .restart-button, :where(.room-whatToEatToday) .back-button {
     width: 80%;
     max-width: 300px;
   }
   
-  .result-modal {
+  :where(.room-whatToEatToday) .result-modal {
     width: 95%;
     max-width: 400px;
   }
   
-  .result-modal-content {
+  :where(.room-whatToEatToday) .result-modal-content {
     padding: 20px;
   }
   
-  .modal-buttons {
+  :where(.room-whatToEatToday) .modal-buttons {
     flex-direction: column;
     gap: 10px;
   }
   
-  .close-modal-button, .restart-button {
+  :where(.room-whatToEatToday) .close-modal-button, :where(.room-whatToEatToday) .restart-button {
     width: 100%;
   }
 }

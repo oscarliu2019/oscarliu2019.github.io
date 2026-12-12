@@ -31,7 +31,7 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: '确认' }));
 
     expect(screen.getByText('Chiikawa的游戏屋')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /一句话侦探/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /海龟汤/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^一句话侦探/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^海龟汤/ })).toBeInTheDocument();
   });
 });
