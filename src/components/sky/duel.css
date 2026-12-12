@@ -1,0 +1,414 @@
+.sky .battle-launch {
+  flex: 1.2;
+  min-height: 46px;
+  gap: 4px;
+  background: linear-gradient(115deg, #ffde7b, #ffad35);
+  border-color: #ffe9a7;
+  color: #241b27;
+  font-size: 16px;
+}
+.sky .sky-actions .cruise {
+  background: #15364c;
+  color: #d4f7ff;
+  font-size: 14px;
+  gap: 5px;
+}
+.battle,
+.battle-hurt,
+.battle-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.battle-hurt {
+  box-shadow: inset 0 0 68px 17px #ff334aa1;
+}
+.battle-info {
+  position: absolute;
+  top: max(73px, calc(env(safe-area-inset-top) + 54px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 430px);
+  background: #07192ad9;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid #e6fbff42;
+}
+.battle-stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+.battle-stats i,
+.battle-stats strong,
+.battle-panel small {
+  color: #ffd46d;
+}
+.battle-stats strong {
+  font:
+    900 18px ui-monospace,
+    monospace;
+  letter-spacing: 2px;
+}
+.battle-hull {
+  display: flex;
+  gap: 4px;
+  transform: skewX(-17deg);
+  margin: 6px 1px 0;
+}
+.battle-hull i {
+  height: 6px;
+  flex: 1;
+  background: #4c6175;
+}
+.battle-hull i.lit {
+  background: #59ffe4;
+  box-shadow: 0 0 7px #03d2d877;
+}
+.battle-boss {
+  height: 14px;
+  position: relative;
+  margin-top: 7px;
+  background: #490e27;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.battle-boss b {
+  position: absolute;
+  inset: 0;
+  font: 800 10px/14px system-ui;
+  text-align: center;
+  text-shadow: 0 1px 4px #3a001d;
+}
+.battle-boss i,
+.battle-foe i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #ff2555, #ff8c54);
+}
+.battle-foe,
+.battle-aim,
+.battle-flare {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.battle-foe > div {
+  position: absolute;
+  bottom: var(--above);
+  left: -20px;
+  width: 40px;
+  height: 7px;
+  box-shadow: 0 0 0 1px #fff6;
+  border: 1.5px solid #36142b;
+  background: #36142b;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.battle-foe.charging:after {
+  content: '!';
+  position: absolute;
+  left: -9px;
+  bottom: calc(var(--above) + 10px);
+  background: #d41b44;
+  color: #fff;
+  font: bold 14px/18px system-ui;
+  width: 18px;
+  text-align: center;
+  border-radius: 50%;
+  border: 1px solid #ffe5b7;
+}
+.battle-flare {
+  aspect-ratio: 1;
+  border: 2px dashed #ff4874;
+  border-radius: 50%;
+  box-shadow: 0 0 3px #1b0f33;
+}
+.battle-flare.close {
+  border: 3px solid #ff3054;
+  box-shadow:
+    inset 0 0 14px #ff476a9c,
+    0 0 0 1px #fff7;
+}
+.battle-aim {
+  color: #faffff;
+  min-width: 40px;
+  min-height: 32px;
+  filter: drop-shadow(0 1px 2px #062c4d) drop-shadow(0 0 2px #003455);
+}
+.battle-aim.locked {
+  color: #67ffef;
+}
+.battle-aim i {
+  position: absolute;
+  width: 21%;
+  height: 29%;
+  border: solid currentColor;
+  border-width: 3px 0 0 3px;
+  border-radius: 8px 0 0;
+}
+.battle-aim i:nth-child(1) {
+  top: 0;
+  left: 0;
+}
+.battle-aim i:nth-child(2) {
+  top: 0;
+  right: 0;
+  transform: scaleX(-1);
+  border-radius: 6px 0 0;
+}
+.battle-aim i:nth-child(3) {
+  bottom: 0;
+  right: 0;
+  transform: rotate(180deg);
+}
+.battle-aim i:nth-child(4) {
+  bottom: 0;
+  left: 0;
+  transform: scaleY(-1);
+}
+.battle-aim:after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 7px;
+  height: 7px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.battle-aim.locked:after {
+  background: currentColor;
+}
+.battle-combo,
+.battle-clear {
+  position: absolute;
+  top: calc(max(73px, env(safe-area-inset-top) + 54px) + 87px);
+  left: 50%;
+  transform: translateX(-50%) skew(-8deg);
+  font-weight: 900;
+  font-size: 21px;
+  color: #fff3ab;
+  text-shadow:
+    0 2px 3px #170e36,
+    0 0 8px #041026;
+}
+.battle-clear {
+  top: 42%;
+  font-size: 30px;
+  white-space: nowrap;
+}
+.battle-bottom {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(20px, env(safe-area-inset-bottom));
+  width: min(92vw, 540px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+}
+.battle-tip {
+  background: #08192cce;
+  color: #c6f7ff;
+  border-left: 3px solid #41efec;
+  padding: 10px 13px;
+  border-radius: 1px 12px 12px 1px;
+}
+.battle-tip b,
+.battle-tip span {
+  display: block;
+}
+.battle-tip b {
+  font-size: 15px;
+}
+.battle-tip span {
+  margin-top: 3px;
+  font: 500 12px system-ui;
+  color: white;
+}
+.battle-tip.danger {
+  background: #620d30e6;
+  color: #ffcca2;
+  border-color: #ff454f;
+}
+.sky .battle-roll {
+  width: 78px;
+  height: 78px;
+  pointer-events: auto;
+  touch-action: none;
+  border: 2px solid #c5ffff;
+  background: #0a516bdf;
+  color: #aeffff;
+  box-shadow:
+    inset 0 0 13px #22f7ff8a,
+    0 0 0 4px #15293880;
+  flex-direction: column;
+  gap: 1px;
+  border-radius: 50%;
+  font-size: 14px;
+}
+.sky .battle-roll:disabled {
+  background: #132938d6;
+  border-color: #aab5c6;
+  color: #c6d3da;
+  box-shadow: none;
+}
+.battle-shade {
+  display: grid;
+  place-items: center;
+  background: #050e2054;
+}
+.battle-panel {
+  background: #0a1d31f5;
+  border: 1px solid #92e6ff69;
+  padding: 22px;
+  border-radius: 22px;
+  width: min(91vw, 410px);
+  text-align: center;
+  pointer-events: auto;
+  box-shadow: 0 20px 80px #04182580;
+}
+.battle-panel h2 {
+  font: 900 26px system-ui;
+  margin: 4px 0 7px;
+  color: white;
+}
+.battle-panel p {
+  margin: 7px 0 11px;
+}
+.battle-panel button {
+  width: 100%;
+  margin-top: 7px;
+}
+.battle-upgrades {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.battle-upgrades button {
+  margin: 0;
+  flex-direction: column;
+  background: #15344c;
+  gap: 4px;
+  padding: 13px 1px;
+}
+.battle-upgrades svg {
+  color: #78fbf5;
+}
+.battle-upgrades span {
+  font-size: 11px;
+  color: #bddeeb;
+}
+.battle-total {
+  font:
+    900 40px ui-monospace,
+    monospace;
+  color: #6affed;
+}
+.battle-total em {
+  font: 700 15px system-ui;
+}
+@media (max-width: 359px), (max-height: 590px) {
+  .sky .battle-launch,
+  .sky .sky-actions .cruise {
+    min-height: 40px;
+    padding: 2px;
+    font-size: 12px;
+    gap: 3px;
+  }
+  .sky .battle-launch svg,
+  .sky .sky-actions .cruise svg {
+    display: none;
+  }
+  .battle-tip {
+    padding: 6px 8px;
+  }
+  .battle-tip b {
+    font-size: 13px;
+  }
+  .battle-tip span {
+    font-size: 10px;
+  }
+  .sky .battle-roll {
+    width: 58px;
+    height: 58px;
+    font-size: 12px;
+  }
+  .battle-panel {
+    padding: 12px;
+  }
+}
+@media (max-height: 590px) {
+  .battle-info {
+    top: 9px;
+    left: 45%;
+    width: min(48vw, 320px);
+    padding: 6px 11px;
+  }
+  .battle-stats {
+    font-size: 11px;
+  }
+  .battle-stats strong {
+    font-size: 13px;
+  }
+  .battle-hull i {
+    height: 4px;
+  }
+  .battle-combo {
+    left: 12%;
+    top: 22%;
+    font-size: 15px;
+  }
+  .battle-bottom {
+    bottom: 10px;
+    width: 94vw;
+  }
+  .battle-panel h2 {
+    font-size: 20px;
+  }
+  .battle-upgrades button {
+    padding: 7px 0;
+  }
+  .battle-panel {
+    max-height: 94vh;
+    overflow: auto;
+  }
+  .battle-panel p {
+    margin: 3px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 520px) and (max-height: 590px) {
+  .battle-info {
+    left: 42%;
+    width: 44vw;
+    padding: 4px 6px;
+  }
+  .battle-stats b {
+    font-size: 0;
+  }
+  .battle-stats b:before {
+    content: '空战';
+    font-size: 12px;
+  }
+}
+
+.battle-flare.perfect,
+.sky .battle-roll.perfect {
+  border: 3px solid #ffdf5f;
+  box-shadow:
+    0 0 0 2px #562b00,
+    0 0 20px #ffae24,
+    inset 0 0 14px #ffc847;
+}
+.sky .battle-roll.perfect {
+  background: #714322;
+  color: #ffeb94;
+}
+.battle-tip {
+  pointer-events: none;
+}

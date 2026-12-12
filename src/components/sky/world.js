@@ -1,5 +1,7 @@
 import * as T from 'three';
 import { carrier, shuttle, paints, randomStream } from './ship';
+import { arena } from './arena';
+import { newDuel, moveTo, step, roll, upgrade } from './duel';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 import { lanes, forks, gateZ, starLane, cross, newFlight } from './flight';
@@ -127,7 +129,7 @@ function pennant() {
   return new T.Mesh(new T.PlaneGeometry(3.6, 1.34), new T.MeshBasicMaterial({ map, transparent: true }));
 }
 
-export function world(canvas, notify) {
+export function world(canvas, notify, cue = () => {}) {
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
@@ -367,8 +369,76 @@ export function world(canvas, notify) {
     feedback = '',
     linger = 0,
     course = 0;
+  let fight = null,
+    field = null,
+    drag = null,
+    frozen = false;
   const keys = new Set();
+  function battle() {
+    if (!field) field = arena({ scene, camera, canvas, flare, pilot, trails, ship, escorts });
+    fight = newDuel(route);
+    mode = 'duel';
+    frozen = false;
+    drag = null;
+    keys.clear();
+    course = 0;
+    controls.enabled = false;
+    frameModel(false);
+    field.visible(true);
+    sparks.visible = false;
+    gates.forEach(({ gold, blue }) => {
+      gold.visible = false;
+      if (blue) blue.visible = false;
+    });
+    report();
+  }
+  function dodge() {
+    if (mode !== 'duel' || frozen) return;
+    if (roll(fight)) {
+      cue(fight.perfect ? 'up' : 'roll');
+      report();
+    }
+  }
+  function pick(i) {
+    if (!fight || frozen) return;
+    upgrade(fight, i);
+    keys.clear();
+    drag = null;
+    cue('up');
+    report();
+  }
+  function duelFrame(dt) {
+    const s = fight;
+    const h = +!!(keys.has('d') || keys.has('ArrowRight')) - +!!(keys.has('a') || keys.has('ArrowLeft'));
+    const v = +!!(keys.has('w') || keys.has('ArrowUp')) - +!!(keys.has('s') || keys.has('ArrowDown'));
+    if (h || v) moveTo(s, s.goX + h * dt * 6.85, s.goY + v * dt * 5.6);
+    const hp = s.hp,
+      k = s.kills,
+      chain = s.chain,
+      phase = s.phase;
+    // Bound simulation steps on low-frame-rate phones.
+    const n = Math.max(1, Math.ceil(dt * 90));
+    for (let i = 0; i < n; i++) step(s, dt / n);
+    if (phase !== s.phase) {
+      keys.clear();
+      drag = null;
+    }
+    if (phase !== s.phase && s.phase === 'won') cue('up');
+    else if (hp > s.hp) cue('hurt');
+    else if (k < s.kills) cue('break');
+    else if (chain < s.chain) cue('hit');
+    field.render(s, dt, clock);
+    course += dt;
+    if (phase !== s.phase || course >= 0.031) {
+      report();
+      course = 0;
+    }
+  }
   function report() {
+    if (mode === 'duel') {
+      notify({ mode, route, duel: field.hud(fight), frozen });
+      return;
+    }
     notify({
       mode,
       route,
@@ -395,6 +465,12 @@ export function world(canvas, notify) {
     camera.setViewOffset(w, h, w * horizontal, h * vertical, w, h);
   }
   function hangar(v = 0) {
+    field?.visible(false);
+    fight = null;
+    drag = null;
+    frozen = false;
+    keys.clear();
+    camera.up.set(0, 1, 0);
     view = v;
     boost = 0;
     sparks.visible = false;
@@ -489,6 +565,16 @@ export function world(canvas, notify) {
     goal = clamp((e.clientX - r.left - r.width / 2) / Math.min(0.106 * r.width, 0.157 * r.height), -4, 4);
   }
   function down(e) {
+    if (mode === 'duel') {
+      if (frozen || drag || !['live', 'ready'].includes(fight.phase)) return;
+      canvas.setPointerCapture(e.pointerId);
+      const { w, unit, vertical, cy } = field.dims();
+      if (e.pointerType === 'mouse') moveTo(fight, (e.clientX - w / 2) / unit, (cy - e.clientY) / vertical);
+      else moveTo(fight, fight.goX, fight.goY);
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      report();
+      return;
+    }
     if (mode === 'air') {
       pointer = e.pointerId;
       canvas.setPointerCapture(pointer);
@@ -496,12 +582,35 @@ export function world(canvas, notify) {
     }
   }
   function move(e) {
+    if (mode === 'duel') {
+      if (frozen || e.pointerId !== drag?.id) return;
+      const { w, unit, vertical, cy } = field.dims();
+      if (e.pointerType === 'mouse') moveTo(fight, (e.clientX - w / 2) / unit, (cy - e.clientY) / vertical);
+      else
+        moveTo(
+          fight,
+          fight.goX + (1.24 * (e.clientX - drag.x)) / unit,
+          fight.goY - (1.24 * (e.clientY - drag.y)) / vertical,
+        );
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      return;
+    }
     if (pointer === e.pointerId) steer(e);
   }
-  function release() {
+  function release(e) {
+    if (e.pointerId === drag?.id) drag = null;
     pointer = null;
   }
   function pause() {
+    if (mode === 'duel') {
+      if (!['ready', 'live'].includes(fight.phase)) return;
+      keys.clear();
+      drag = null;
+      frozen = !frozen;
+      report();
+      return;
+    }
     if (mode === 'air') {
       mode = 'paused';
       keys.clear();
@@ -509,11 +618,26 @@ export function world(canvas, notify) {
     report();
   }
   function visibility() {
-    if (document.hidden && mode === 'air') pause();
+    if (document.hidden && (mode === 'air' || (mode === 'duel' && !frozen))) pause();
   }
   function keyDown(e) {
     if (e.key === 'Escape' && mode !== 'hangar') {
       pause();
+      return;
+    }
+    if (mode === 'duel') {
+      if (e.code === 'Space' && fight.phase === 'live' && !frozen) {
+        e.preventDefault();
+        if (!e.repeat) dodge();
+        return;
+      }
+      if (
+        !frozen &&
+        ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'a', 's', 'w', 'd'].includes(e.key)
+      ) {
+        e.preventDefault();
+        keys.add(e.key);
+      }
       return;
     }
     if (['ArrowRight', 'ArrowLeft', 'a', 'd'].includes(e.key)) {
@@ -588,7 +712,7 @@ export function world(canvas, notify) {
     frame = requestAnimationFrame(loop);
     const dt = Math.min(0.066, Math.max(0, (ms - last) / 1000));
     last = ms;
-    if (mode === 'paused' || document.hidden) return;
+    if (mode === 'paused' || frozen || document.hidden) return;
     clock += dt;
     rotors.forEach((r, i) => (r.rotation.y += (i % 2 ? 1 : -1) * dt * 1.82));
     lamps.forEach(
@@ -605,8 +729,9 @@ export function world(canvas, notify) {
     specks.visible = mode === 'air';
     if (mode === 'hangar') controls.update(dt);
     if (mode === 'air') fly(dt);
+    if (mode === 'duel') duelFrame(dt);
     for (const p of vapor.children) {
-      p.position.z += dt * 1.5;
+      p.position.z += dt * (fight ? 21 : 1.5);
       if (p.position.z > 302) p.position.z -= 390;
     }
     sky.material.uniforms.flight.value = mode === 'hangar' ? 0 : 1;
@@ -641,5 +766,5 @@ export function world(canvas, notify) {
     key.shadow.dispose();
     renderer.dispose();
   }
-  return { hangar, start, season, pause, dress, frameModel, dispose };
+  return { hangar, start, season, pause, dress, frameModel, dispose, battle, dodge, pick };
 }

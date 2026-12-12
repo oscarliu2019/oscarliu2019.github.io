@@ -16,7 +16,7 @@ import { nextPack, packs, unpack } from './postcards';
 
 export const games = [
   ['post', '默契邮局', '双人', '三题一封信', '/images/post.svg'],
-  ['sky', '云海方舟', '休闲', '3D 飞行', '/images/sky.webp'],
+  ['sky', '云海方舟', '休闲', '3D 空战', '/images/sky.webp'],
   ['catcher', '心动夹夹乐', '休闲', '3D 夹物', '/images/catcher.webp'],
   ['matchThree', '吉伊消消乐', '休闲', '三消', 66],
   ['sevenGhostGame', '和狮萨一起来玩7怪523', '纸牌', '7 怪 523', 76],
@@ -125,10 +125,10 @@ function GameLobby({ onStartGame, onMusic, music, filter, setFilter }) {
             <button className="featured sky-feature" onClick={() => open(games[1])}>
               <img alt="" src={games[1].src} />
               <small>
-                <Orbit size={16} /> 3D · 飞行
+                <Orbit size={16} /> 3D · 空战
               </small>
               <b>云海方舟</b>
-              <span>穿越云海，飞回母舰</span>
+              <span>追击机群，挑战风暴领主</span>
               <i>
                 去登舰 <ChevronRight size={16} />
               </i>

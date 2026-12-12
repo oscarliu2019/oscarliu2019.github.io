@@ -1,9 +1,20 @@
 import { useEffect, useState, useRef } from 'react';
-import { ArrowLeft, RotateCcw, Pause, VolumeX, Volume2, Plane, Maximize, Minimize } from 'lucide-react';
+import {
+  ArrowLeft,
+  RotateCcw,
+  Pause,
+  VolumeX,
+  Volume2,
+  Zap,
+  Plane,
+  Maximize,
+  Minimize,
+} from 'lucide-react';
 import { world } from './world';
 import { routes, earnsPaint } from './flight';
 import { paints } from './ship';
 import './sky.css';
+import DuelHUD from './DuelHUD';
 
 function read(key) {
   try {
@@ -101,12 +112,46 @@ export default function Sky({ onGoBack, music, toggleMusic }) {
       osc.stop(when + 0.31);
     });
   }, [mode, music, passed, hud.bonus, combo]);
-  const launch = () => {
+  const audible = useRef(music);
+  audible.current = music;
+  function cue(event) {
+    const ac = audio.current;
+    if (!ac || !audible.current || ac.state !== 'running') return;
+    const [hz, tail, length, vol] = {
+      hit: [840, 1260, 0.063, 0.025],
+      hurt: [177, 57, 0.32, 0.081],
+      roll: [225, 1244, 0.31, 0.06],
+      break: [780, 107, 0.27, 0.072],
+      up: [452, 1550, 0.56, 0.07],
+    }[event];
+    const o = ac.createOscillator(),
+      g = ac.createGain(),
+      t = ac.currentTime;
+    o.type = event === 'hit' ? 'sine' : 'triangle';
+    o.frequency.setValueAtTime(hz, t);
+    o.frequency.exponentialRampToValueAtTime(tail, t + length);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.009);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    o.connect(g);
+    g.connect(ac.destination);
+    o.start(t);
+    o.stop(t + length + 0.01);
+  }
+  const unlockAudio = () => {
     if (music && window.AudioContext)
       try {
         audio.current = audio.current || new AudioContext();
         audio.current.resume().catch(() => {});
       } catch {}
+  };
+  const combat = () => {
+    unlockAudio();
+    engine.current.dress(paint);
+    engine.current.battle();
+  };
+  const launch = () => {
+    unlockAudio();
     lastGate.current = 0;
     unlock(0);
     engine.current.dress(paint);
@@ -114,7 +159,8 @@ export default function Sky({ onGoBack, music, toggleMusic }) {
   };
   useEffect(() => {
     try {
-      engine.current = world(canvas.current, set);
+      engine.current = world(canvas.current, set, cue);
+      if (window.location.hash === '#sky/duel') engine.current.battle();
     } catch (e) {
       console.error(e);
       fail(true);
@@ -135,7 +181,16 @@ export default function Sky({ onGoBack, music, toggleMusic }) {
   const hangar = mode === 'hangar';
   return (
     <main className={clear ? 'sky unobstructed' : 'sky'}>
-      <canvas ref={canvas} aria-label="云海方舟，拖动旋转，双指缩放" />
+      <canvas
+        ref={canvas}
+        aria-label={hud.duel ? '拖动准星追击，点翻滚反击' : '云海方舟，拖动旋转，双指缩放'}
+        onPointerDown={() => {
+          if (hud.duel) unlockAudio();
+        }}
+        onKeyDown={() => {
+          if (hud.duel) unlockAudio();
+        }}
+      />
       {!clear && (
         <div className="sky-head">
           <button aria-label="返回大厅" onClick={onGoBack}>
@@ -152,7 +207,7 @@ export default function Sky({ onGoBack, music, toggleMusic }) {
               <Maximize />
             </button>
           ) : (
-            mode === 'air' && (
+            (mode === 'air' || (hud.duel && !hud.frozen && ['ready', 'live'].includes(hud.duel.phase))) && (
               <button aria-label="暂停飞行" onClick={() => engine.current.pause()}>
                 <Pause />
               </button>
@@ -174,7 +229,7 @@ export default function Sky({ onGoBack, music, toggleMusic }) {
       ) : hangar && !clear ? (
         <>
           <div className="sky-title">
-            <span>浮空母舰 &nbsp; / &nbsp; 回港飞行</span>
+            <span>浮空母舰 &nbsp; / &nbsp; 云海空战</span>
             <h1>{viewNames[view]}</h1>
             <small>拖动环视 · 双指或滚轮缩放</small>
           </div>
@@ -237,23 +292,37 @@ export default function Sky({ onGoBack, music, toggleMusic }) {
                   ))}
                 </div>
                 <p>
-                  {owned[route + 1]
-                    ? '已解锁「' + paints[route + 1][0] + '」 · 最高 ' + pointsBest[route] + ' 分'
-                    : '过 5 环通关 · 其中有 2 个蓝星环就送涂装'}
+                  {view === 0
+                    ? '空战闯三波 · 穿环赢涂装 · 航线决定难度'
+                    : owned[route + 1]
+                      ? '已解锁「' + paints[route + 1][0] + '」 · 最高 ' + pointsBest[route] + ' 分'
+                      : '过 5 环通关 · 其中有 2 个蓝星环就送涂装'}
                 </p>
                 <div className="sky-actions">
                   <button aria-label="重置视角" onClick={() => focus(0)}>
                     <RotateCcw size={19} />
                   </button>
-                  <button className="sky-launch" onClick={launch}>
+                  <button className="sky-launch cruise" onClick={launch}>
                     <Plane size={19} />
-                    开始飞行
+                    穿环飞行
+                  </button>
+                  <button className="battle-launch" onClick={combat}>
+                    <Zap size={17} fill="currentColor" />
+                    空战出击
                   </button>
                 </div>
               </>
             )}{' '}
           </footer>
         </>
+      ) : hud.duel ? (
+        <DuelHUD
+          hud={hud}
+          engine={engine.current}
+          back={() => focus(0)}
+          replay={combat}
+          unlockAudio={unlockAudio}
+        />
       ) : mode === 'air' ? (
         <>
           <div className="sky-score">
