@@ -46,3 +46,17 @@ test('weak grip and duplicate do not count, last coin can win', () => {
   expect(g.caught).toEqual([true, true]);
   expect(newRound().caught).toEqual([false, false]);
 });
+
+test('only a centered grip gets a crown, starting over clears both', () => {
+  const g = newRound();
+  grab(g, 0);
+  until(g, 'aim');
+  g.x = seats[1];
+  press(g);
+  until(g, 'grip');
+  g.pressure = 0.64;
+  press(g);
+  until(g, 'win');
+  expect(g.crowns).toEqual([true, false]);
+  expect(newRound().crowns).toEqual([false, false]);
+});

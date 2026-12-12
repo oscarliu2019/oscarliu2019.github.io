@@ -166,8 +166,49 @@ export function makeStage(canvas) {
     );
   }
   for (const x of [-2.18, 0, 2.18]) star(dust, x, 0.171, 0.63, 0.2, lemon).rotation.z = x * 0.15 + 0.12;
+  // Group tiny decorations by their shared material. Animated parts stay independent.
+  function batch(root) {
+    const groups = new Map();
+    root.updateMatrixWorld(true);
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      for (let a = o.parent; a !== root; a = a.parent)
+        if (a.name === 'Eye' || a.name === 'Festival crown') return;
+      const list = groups.get(o.material) || [];
+      list.push(o);
+      groups.set(o.material, list);
+    });
+    for (const [mat, parts] of groups) {
+      if (parts.length < 3) continue;
+      const positions = [],
+        normals = [],
+        indices = [],
+        v = new T.Vector3();
+      for (const o of parts) {
+        const { position, normal } = o.geometry.attributes;
+        const offset = positions.length / 3,
+          index = o.geometry.index;
+        const transform = new T.Matrix3().getNormalMatrix(o.matrixWorld);
+        for (let i = 0; i < position.count; i++) {
+          v.fromBufferAttribute(position, i)
+            .applyMatrix4(o.matrixWorld)
+            .toArray(positions, positions.length);
+          v.fromBufferAttribute(normal, i).applyNormalMatrix(transform).toArray(normals, normals.length);
+        }
+        for (let i = 0; i < (index ? index.count : position.count); i++)
+          indices.push(offset + (index ? index.getX(i) : i));
+        o.removeFromParent();
+      }
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
+      g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3));
+      g.setIndex(indices);
+      root.add(new T.Mesh(g, mat));
+    }
+  }
   const toys = seats.map((x, i) => {
     const obj = makeToy(!i);
+    batch(obj.root);
     scene.add(obj.root);
     obj.shade = shadow(x, 0.002, 0, 2.03, 1.65);
     obj.badge = heart(scene, x, 1.72, 0.28, 0.18, pink);
@@ -178,6 +219,12 @@ export function makeStage(canvas) {
   const carriage = box(crane, aqua, 0, 4.85, 0, 0.69, 0.247, 0.41, 0.1);
   for (const x of [-0.21, 0.21]) ball(carriage, milk, x, 0, 0.197, 0.042);
   const hand = part(crane, 'Grab');
+  for (const s of [-1, 1]) {
+    const wheel = ball(carriage, '#38586d', s * 0.243, 0.01, 0.192, 0.088, 0.087, 0.026);
+    ball(wheel, lemon, 0, 0, 1, 0.47, 0.47, 0.36);
+    box(hand, '#ffd3bc', s * 0.282, 0.058, 0.237, 0.098, 0.058, 0.058, 0.026);
+    ball(hand, '#723443', s * 0.289, 0.077, 0.265, 0.035);
+  }
   const arms = [-1, 1].map((s) => {
     const arm = part(hand, 'Pincer', s * 0.211, -0.105, 0);
     const pts = [
@@ -186,6 +233,9 @@ export function makeStage(canvas) {
       [s * 0.642, -0.704, 0],
       [s * 0.517, -1.002, 0],
     ];
+    ball(arm, '#517585', s * 0.586, -0.459, 0.042, 0.137, 0.131, 0.142);
+    ball(arm, milk, s * 0.586, -0.459, 0.172, 0.082, 0.082, 0.028);
+    ball(arm, lemon, s * 0.586, -0.459, 0.197, 0.044, 0.044, 0.019);
     line(arm, '#607789', 0.092, pts);
     line(
       arm,
@@ -238,7 +288,10 @@ export function makeStage(canvas) {
     guide.visible = active;
     guide.position.y = 3.07;
     tip.material = material(state.aligned ? '#00967b' : milk, true);
-    toys.forEach(({ root, shade, badge }, i) => {
+    toys.forEach(({ root, shade, badge, crown, eyes }, i) => {
+      crown.visible = state.crowns[i];
+      const lid = photo ? 1 : 1 - 0.95 * Math.pow(Math.max(0, Math.cos(clock * 1.96 + i * 2.17)), 94);
+      for (const eye of eyes) eye.scale.y = lid;
       const held = carried === i,
         won = caught[i] && !win;
       const s = i ? 1 : -1,
@@ -247,7 +300,7 @@ export function makeStage(canvas) {
       root.position.set(held ? x : win ? s * 1.043 : seats[i], held ? (1 - drop) * 2.166 : 0.011, 0);
       root.rotation.y = win ? turn - s * 0.147 : -s * 0.137 + 0.074 * Math.sin(clock * 1.45 + i * 4);
       root.rotation.z = held ? 0.084 * Math.sin(clock * 9) : 0;
-      root.rotation.x = win ? 0.22 : 0.087;
+      root.rotation.x = win ? 0.206 : 0.087;
       shade.position.x = root.position.x;
       shade.material.opacity = held ? 0.3 + 0.7 * drop : 1;
       badge.visible = won;

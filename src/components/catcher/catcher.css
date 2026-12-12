@@ -261,3 +261,14 @@
     font-size: 12px;
   }
 }
+
+.cc-gauge div {
+  position: relative;
+}
+.cc-gauge div:before {
+  content: '';
+  position: absolute;
+  inset: 0 30%;
+  background: linear-gradient(90deg, #ffbf1c, #fff68c, #ffbf1c);
+  border-inline: 1px solid #fff8cf;
+}

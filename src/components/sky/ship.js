@@ -104,25 +104,176 @@ function builder() {
   return { group, box, disk, ring, light, slab, add, finish };
 }
 
-export function shuttle() {
-  const { box, disk, slab, add, light, finish } = builder();
-  slab(shell, 0, 0, 0, 0.53, 0.33, 1.92, 0.22);
-  add(new T.SphereGeometry(1, 14, 9), 0x15364a, 0, 0.16, -0.24, 0.226, 0.176, 0.51);
-  box(orange, 0, 0.173, 0.54, 0.31, 0.04, 0.54);
-  for (const s of [-1, 1]) {
-    box(shell, s * 0.61, -0.04, 0.195, 0.975, 0.086, 0.5, 0, -s * 0.42);
-    box(orange, s * 1.03, 0.041, 0.371, 0.06, 0.23, 0.39, 0, -s * 0.26, s * 0.34);
-    slab(slate, s * 0.32, 0.046, 0.49, 0.216, 0.246, 1.03);
-    disk(navy, s * 0.32, 0.06, 1.02, 0.12, 0.16, 1, Math.PI / 2);
-    disk(sky, s * 0.32, 0.06, 1.105, 0.085, 0.02, 1, Math.PI / 2, true);
-    box(orange, s * 0.285, 0.254, 0.733, 0.065, 0.43, 0.305, -0.37, 0, -s * 0.32);
-    light(s === 1 ? sky : 0xff6154, s * 1.03, 0.165, 0.362, 0.062, 0.028, 0.136);
+export const paints = [
+  ['橘子汽水', orange, shell, sky],
+  ['落日蜜桃', 0xff3163, 0xffe4cb, 0xffcc53],
+  ['极地薄荷', 0x00e9c8, 0x18345c, 0x76ffca],
+  ['星夜紫罗兰', 0xba76ff, 0x35234c, 0xff95fc],
+];
+export function shuttle(paint = 0) {
+  const [, accent, body, jet] = paints[paint];
+  const { box, slab, add, light, finish } = builder();
+  // Tapered cross-sections form a continuous nose, canopy and swept wings.
+  function loft(c, sections) {
+    const pts = [];
+    const point = ([z, x, y, w, h], i) => [
+      x + w * Math.cos((i * tau) / 12),
+      y + h * Math.sin((i * tau) / 12),
+      z,
+    ];
+    for (let j = 1; j < sections.length; j++)
+      for (let i = 0; i < 12; i++) {
+        const a = sections[j - 1],
+          b = sections[j];
+        pts.push(
+          ...point(a, i),
+          ...point(a, i + 1),
+          ...point(b, i + 1),
+          ...point(a, i),
+          ...point(b, i + 1),
+          ...point(b, i),
+        );
+      }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
+    add(g, c, 0, 0, 0, 1, 1, 1);
   }
-  return finish();
+  loft(body, [
+    [-1.52, 0, -0.035, 0.002, 0.002],
+    [-1.06, 0, -0.01, 0.166, 0.117],
+    [-0.32, 0, 0, 0.31, 0.202],
+    [0.38, 0, 0.02, 0.34, 0.201],
+    [0.99, 0, 0.02, 0.16, 0.104],
+    [1.04, 0, 0.02, 0.001, 0.001],
+  ]);
+  loft(navy, [
+    [-1.536, 0, -0.036, 0.001, 0.001],
+    [-1.24, 0, -0.019, 0.124, 0.081],
+  ]);
+  loft(0x10466a, [
+    [-1.02, 0, 0.058, 0.004, 0.006],
+    [-0.58, 0, 0.134, 0.196, 0.172],
+    [-0.19, 0, 0.17, 0.232, 0.201],
+    [0.18, 0, 0.154, 0.188, 0.154],
+    [0.46, 0, 0.165, 0.07, 0.016],
+  ]);
+  for (const [z, y, w, h] of [
+    [-0.48, 0.151, 0.215, 0.184],
+    [0.115, 0.16, 0.206, 0.173],
+  ]) {
+    add(new T.TorusGeometry(1, 0.041, 5, 20, Math.PI), steel, 0, y, z, w, h, 0.24);
+  }
+  slab(accent, 0, 0.209, 0.47, 0.18, 0.11, 0.59, 0.08);
+  for (let i = 0; i < 5; i++) box(navy, 0, 0.27, 0.366 + i * 0.071, 0.123, 0.018, 0.036);
+  for (const s of [-1, 1]) {
+    // Wing panels, illuminated tips, stabilizers and turbine petals.
+    const panel = (color, points, height, base) => {
+      const shape = new T.Shape(points.map(([x, z]) => new T.Vector2(s * x, -z)));
+      add(
+        new T.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false }),
+        color,
+        0,
+        base,
+        0,
+        1,
+        1,
+        1,
+        -Math.PI / 2,
+      );
+    };
+    panel(
+      body,
+      [
+        [0.19, -0.83],
+        [0.56, -0.22],
+        [1.4, 0.54],
+        [1.36, 0.89],
+        [0.36, 0.63],
+      ],
+      0.09,
+      -0.063,
+    );
+    panel(
+      accent,
+      [
+        [0.48, -0.21],
+        [1.37, 0.56],
+        [1.39, 0.704],
+        [0.47, 0.02],
+      ],
+      0.012,
+      0.029,
+    );
+    panel(
+      slate,
+      [
+        [0.56, 0.53],
+        [1.36, 0.75],
+        [1.36, 0.883],
+        [0.56, 0.68],
+      ],
+      0.02,
+      0.029,
+    );
+    for (let i = 0; i < 3; i++)
+      box(steel, s * (0.73 + i * 0.142), 0.055, 0.649 + i * 0.043, 0.016, 0.014, 0.133);
+    box(accent, s * 1.392, 0.086, 0.702, 0.06, 0.245, 0.376, -0.4, 0, -s * 0.42);
+    light(s > 0 ? 0x73ffcc : 0xff404e, s * 1.44, 0.207, 0.744, 0.065, 0.026, 0.216);
+    slab(slate, s * 0.367, 0.039, 0.391, 0.315, 0.309, 1.327, 0.146);
+    box(accent, s * 0.37, 0.335, 0.685, 0.069, 0.508, 0.392, -0.48, 0, -s * 0.42);
+    box(body, s * 0.45, 0.515, 0.777, 0.077, 0.08, 0.391, -0.48, 0, -s * 0.42);
+    box(steel, s * 0.363, 0.209, 0.207, 0.194, 0.082, 0.541);
+    for (let i = 0; i < 6; i++) box(navy, s * 0.363, 0.257, 0.06 + i * 0.058, 0.147, 0.027, 0.034, -0.44);
+    for (const [z, r, c] of [
+      [-0.312, 0.139, steel],
+      [-0.339, 0.111, navy],
+      [0.95, 0.199, navy],
+      [1, 0.191, steel],
+      [1.07, 0.187, navy],
+      [1.12, 0.145, jet],
+      [1.123, 0.1, white],
+    ]) {
+      add(
+        new T.CylinderGeometry(r, r * 0.93, 0.051, 16),
+        c,
+        s * 0.37,
+        0.057,
+        z,
+        1,
+        1,
+        1,
+        Math.PI / 2,
+        0,
+        0,
+        c === jet || c === white,
+      );
+    }
+    for (let i = 0; i < 12; i++) {
+      const a = (i * tau) / 12;
+      box(
+        i % 3 ? steel : accent,
+        s * 0.37 + 0.178 * Math.sin(a),
+        0.057 + 0.178 * Math.cos(a),
+        1.065,
+        0.065,
+        0.036,
+        0.133,
+        0,
+        0,
+        -a,
+      );
+    }
+    light(jet, s * 0.096, 0.022, 1.012, 0.05, 0.044, 0.07);
+    box(slate, s * 0.242, -0.17, 0.415, 0.105, 0.116, 0.47);
+    box(steel, s * 0.242, -0.235, 0.415, 0.112, 0.034, 0.56);
+    box(slate, s * 0.073, -0.158, -0.718, 0.054, 0.167, 0.175);
+  }
+  const ship = finish();
+  ship.name = 'Kite · ' + paints[paint][0];
+  return ship;
 }
-
 export function carrier() {
-  const { group, box, disk, slab, ring, light, finish } = builder();
+  const { group, box, disk, slab, ring, light, add, finish } = builder();
   const rng = randomStream(520);
   const rotors = [];
   // The aft edge of the landing strip is at z=16. Flight coordinates share this origin.
@@ -318,12 +469,13 @@ export function carrier() {
   }
   box(steel, x, 4.357, 0.08, 1.619, 0.124, 0.168);
   slab(orange, x, 3.491, 0.911, 1.143, 0.291, 1.962, 0.242);
+  const parked = shuttle();
   for (let i = 0; i < 5; i++) {
-    const f = shuttle();
+    const f = parked.clone();
     f.name = 'Shuttle ' + (i + 1);
     const s = i < 3 ? -1 : 1;
-    f.scale.setScalar(0.833);
-    f.position.set(s * 3.776, 0.31, [-11, -5, 1, -9, 8][i]);
+    f.scale.setScalar(0.71);
+    f.position.set(s * 3.776, 0.352, [-11, -5, 1, -9, 8][i]);
     f.rotation.y = 0.15 * s;
     group.add(f);
   }
@@ -332,6 +484,173 @@ export function carrier() {
       z = 4.18 + Math.floor(i / 3) * 1.56;
     slab(i % 4 === 0 ? orange : steel, x, 0.446, z, 0.712, 0.65, 1.43, 0.057);
     for (let j = -1; j <= 1; j++) box(slate, x, 0.778, z + 0.42 * j, 0.714, 0.032, 0.073);
+  }
+  // Promenade garden, skylight, platform railings and a little cargo tram.
+  const orb = new T.SphereGeometry(1, 10, 7);
+  const bulb = (c, x, y, z, w, h = w, d = w, lit = false) => add(orb, c, x, y, z, w, h, d, 0, 0, 0, lit);
+  const rail = (x, y, z, len) => {
+    const n = Math.ceil(len / 0.52);
+    for (let i = 0; i <= n; i++) box(slate, x, y + 0.21, z - len / 2 + (i * len) / n, 0.044, 0.428, 0.044);
+    for (const q of [0.208, 0.423]) box(q > 0.4 ? amber : steel, x, y + q, z, 0.053, 0.038, len + 0.036);
+  };
+  for (const s of [-1, 1]) {
+    for (const z of [-12.8, -4.5, 4.9, 11.7]) rail(s * 4.953, 0.157, z, 4.15);
+    for (const z of [-9.28, 9.28]) {
+      const cx = s * 8.45;
+      for (let j = 0; j < 32; j++) {
+        const a = (tau * j) / 32,
+          sn = Math.sin(a),
+          cs = Math.cos(a);
+        box(
+          j % 4 === 0 ? orange : slate,
+          cx + sn * 2.805,
+          -0.927,
+          z + cs * 2.805,
+          0.277,
+          1.274,
+          0.092,
+          0,
+          a,
+        );
+        light(j % 4 === 0 ? amber : sky, cx + sn * 2.853, -0.75, z + cs * 2.853, 0.12, 0.184, 0.035, a);
+        box(j % 8 === 0 ? orange : navy, cx + sn * 2.732, 0.654, z + cs * 2.732, 0.164, 0.025, 0.141, 0, a);
+      }
+      disk(0x19548e, cx, -2.41, z, 2.295, 0.072, 1, 0, true);
+      disk(sky, cx, -2.46, z, 1.745, 0.05, 1, 0, true);
+      disk(navy, cx, -2.49, z, 1.374, 0.06, 0.86);
+      for (let j = 0; j < 8; j++) {
+        const a = (tau * j) / 8;
+        box(steel, cx + Math.sin(a) * 1.22, -2.536, z + Math.cos(a) * 1.22, 0.23, 0.1, 2.28, 0, a);
+      }
+    }
+    for (let i = 0; i < 13; i++) {
+      const z = -12 + i * 2;
+      box(steel, s * 2.61, -3.221, z, 0.25, 0.28, 1.7, 0, 0, s * 0.72);
+      light(i % 3 ? sky : amber, s * 2.67, -3.294, z, 0.08, 0.116, 0.97);
+      for (let j = 0; j < 3; j++) box(steel, s * 1.564, -3.49, z + j * 0.162, 0.138, 0.243, 0.071);
+    }
+    for (const x of [1.205, 3.349]) {
+      const z = x > 2 ? 16.893 : 17.479;
+      for (let i = 0; i < 24; i++) {
+        const a = (tau * i) / 24;
+        box(
+          i % 6 ? slate : orange,
+          s * x + Math.sin(a) * 0.947,
+          -1.659 + Math.cos(a) * 0.947,
+          z,
+          0.176,
+          0.114,
+          0.28,
+          0,
+          0,
+          -a,
+        );
+      }
+    }
+  }
+  // Observatory under a lattice of bronze arches.
+  const gx = 3.84,
+    gz = -5.226;
+  slab(slate, gx, 0.349, gz, 2.18, 0.372, 4.27, 0.43);
+  slab(0x197869, gx, 0.57, gz, 2.03, 0.18, 4.02, 0.39);
+  for (let i = 0; i < 13; i++) {
+    const x = gx + Math.sin(i * 2.72) * 0.542,
+      z = gz - 1.62 + i * 0.265,
+      h = 0.383 + rng() * 0.42;
+    bulb([0x1e876f, 0x54b987, 0xbad660, 0xff8f58][i % 4], x, 0.651 + h * 0.41, z, 0.34, h * 0.68, 0.356);
+    light(white, gx - 0.975, 0.66, z, 0.056, 0.084, 0.116);
+  }
+  for (let i = 0; i < 7; i++) {
+    const z = gz - 1.98 + i * 0.66;
+    add(new T.TorusGeometry(1.04, 0.037, 6, 20, Math.PI), i % 3 ? white : amber, gx, 0.668, z, 1, 1.24, 1);
+  }
+  for (let j = 0; j <= 8; j++) {
+    const a = (Math.PI * j) / 8;
+    box(j % 2 ? steel : amber, gx + Math.cos(a) * 1.04, 0.668 + Math.sin(a) * 1.29, gz, 0.038, 0.038, 4);
+  }
+  const glass = new T.Mesh(
+    new T.CylinderGeometry(1, 1, 3.95, 24, 1, false, Math.PI / 2, Math.PI),
+    new T.MeshStandardMaterial({
+      color: 0x47e8f8,
+      metalness: 0.26,
+      roughness: 0.2,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+      side: T.DoubleSide,
+    }),
+  );
+  glass.name = 'Observation garden';
+  glass.rotation.x = Math.PI / 2;
+  glass.scale.set(1, 1, 1.24);
+  glass.position.set(gx, 0.668, gz);
+  group.add(glass);
+  for (const s of [-1, 1]) {
+    rail(4.17 + s * 1.495, 1.645, 0.18, 4.31);
+    for (let j = 0; j < 3; j++) {
+      const w = 2.815 - j * 0.385,
+        d = 5.05 - j * 0.936,
+        z = 0.183 + j * 0.433,
+        y = 0.925 + j * 0.915;
+      for (let i = -3; i <= 3; i++) {
+        box(slate, 4.17 + s * (w * 0.5 + 0.146), y + 0.41, z + (i * (d - 0.97)) / 6, 0.06, 0.357, 0.053);
+        box(steel, 4.17 + (i * (w - 0.95)) / 6, y + 0.4, z + s * (d * 0.5 + 0.139), 0.038, 0.327, 0.071);
+      }
+    }
+    for (let i = 0; i < 7; i++) box(slate, 4.17 + s * 0.987, 3.56, 0.38 + i * 0.194, 0.256, 0.067, 0.089);
+    bulb(white, 4.17 + s * 0.726, 3.813, 1.73, 0.262, 0.319, 0.262);
+  }
+  for (let i = 0; i < 5; i++) box(orange, 4.17, 4.24 + i * 0.28, 0.084, 0.442 - i * 0.053, 0.055, 0.113);
+  for (let i = 0; i < 9; i++) {
+    const x = -4.52 + (i % 3) * 0.797,
+      z = 4.18 + Math.floor(i / 3) * 1.56;
+    for (let j = -3; j <= 3; j++) box(slate, x + j * 0.088, 0.456, z + 0.724, 0.038, 0.458, 0.035);
+    for (const s of [-1, 1]) box(white, x + s * 0.287, 0.787, z, 0.032, 0.044, 1.438);
+  }
+  // Small scale cues at the landing pad.
+  for (const [x, z] of [
+    [3.61, 4.11],
+    [-3.77, -7.74],
+  ]) {
+    slab(amber, x, 0.377, z, 0.812, 0.286, 1.49, 0.109);
+    slab(navy, x, 0.613, z + 0.283, 0.691, 0.34, 0.69, 0.076);
+    slab(white, x, 0.826, z + 0.283, 0.75, 0.091, 0.772, 0.065);
+    light(amber, x, 0.925, z + 0.264, 0.125, 0.113, 0.13);
+    for (const s of [-1, 1])
+      for (const d of [-1, 1]) {
+        add(
+          new T.CylinderGeometry(0.161, 0.161, 0.129, 12),
+          navy,
+          x + s * 0.391,
+          0.312,
+          z + 0.483 * d,
+          1,
+          1,
+          1,
+          0,
+          0,
+          Math.PI / 2,
+        );
+        light(white, x + 0.283 * s, 0.451, z + 0.754 * d, 0.092, 0.075, 0.044);
+      }
+  }
+  for (const [x, z] of [
+    [3.19, 5.353],
+    [3.64, 5.66],
+    [-3.156, 2.725],
+    [-4.12, -8.87],
+    [4.03, -13.51],
+  ]) {
+    const s = Math.sign(x);
+    for (const d of [-1, 1]) {
+      box(navy, x, 0.26, z + d * 0.058, 0.081, 0.211, 0.072);
+      box(orange, x, 0.491, z + d * 0.133, 0.074, 0.202, 0.069, 0.43 * d);
+    }
+    box(orange, x, 0.465, z, 0.17, 0.246, 0.19);
+    box(white, x, 0.41, z, 0.18, 0.044, 0.195);
+    bulb(white, x, 0.692, z, 0.153);
+    bulb(navy, x - s * 0.094, 0.698, z, 0.086, 0.088, 0.134);
+    light(sky, x - s * 0.179, 0.702, z, 0.012, 0.019, 0.092);
   }
   const ship = finish();
   ship.name = 'YUAN 07 · Cloud Ark';

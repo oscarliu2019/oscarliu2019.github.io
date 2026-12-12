@@ -1,19 +1,11 @@
 import * as T from 'three';
-import { carrier, shuttle, randomStream } from './ship';
+import { carrier, shuttle, paints, randomStream } from './ship';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-export const routes = ['日落航线', '极光航线', '夜航挑战'];
+import { lanes, forks, gateZ, starLane, cross, newFlight } from './flight';
 const clamp = T.MathUtils.clamp;
-export const lanes = [
-  [0, -2, 1, 3, 0, -3, -1, 1],
-  [1, -3, 2, -2, -3, 2, 3, -2],
-  [-3, 3, -2, 2, -3, 2, -2, 3],
-];
-export const gateZ = (i) => 240 - i * 28;
+const skyBlue = 0x45caff;
 const altitude = (z) => 1.05 + Math.max(0, z - 7) * 0.071;
-export function hit(lane, x) {
-  return Math.abs(lane - x) <= 1.24;
-}
 const bgVertex = `
 varying vec3 ray;
 void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
@@ -43,7 +35,14 @@ void main(){
  color=mix(color,high,smoothstep(.18,.87,d.y));
  float stars=pow(noise(d.xy*490.+d.z*320.),19.);
  color+=stars*smoothstep(.16,.52,d.y)*1.5;
- color+=(1.-night)*vec3(1.,.62,.29)*(.115/(.138+a*a*4.)+1.-smoothstep(.044,.046,a));
+ color+=(1.-night)*vec3(1.,.62,.29)*(.077/(.138+a*a*4.)+1.-smoothstep(.044,.046,a));
+ if(teal>.5&&d.y>0.){
+   float wave=.206+.098*flight+.063*sin(5.*d.x+1.3*d.z+t*.33)+.052*sin(9.*d.x-3.*d.z-t*.24);
+   float ribbon=d.y-wave;
+   float rays=.46+.54*noise(vec2(d.x*102.+t*1.7,d.z*66.+t*.6));
+   color+=mix(vec3(.04,.95,.63),vec3(.59,.21,.93),smoothstep(0.,.23,ribbon))*rays*
+       smoothstep(-.026,.015,ribbon)*exp(-max(0.,ribbon)*8.);
+ }
  vec3 n=normalize(vec3(.81-.677*flight,.064+.179*flight,-.77));
  vec3 u=normalize(cross(n,vec3(0.,1.,0.))), v=cross(u,n);
  vec2 p=vec2(dot(d,u),dot(d,v))/.126;
@@ -225,43 +224,123 @@ export function world(canvas, notify) {
     }),
   );
   scene.add(specks);
-  const pilot = shuttle();
+  const pilot = new T.Group();
   scene.add(pilot);
-  for (const s of [-1, 1]) flare(pilot, s * 0.32, 0.052, 1.22, 0x45caff, 1.24, 0.9);
+  const skins = paints.map((p, i) => {
+    const o = shuttle(i);
+    o.visible = !i;
+    pilot.add(o);
+    return o;
+  });
+  const jets = [];
+  const trails = [];
+  for (const s of [-1, 1]) {
+    const plume = flare(pilot, s * 0.37, 0.057, 1.21, skyBlue, 1.21, 0.9);
+    jets.push(plume);
+    const streak = new T.Mesh(
+      new T.ConeGeometry(0.117, 1, 14, 1, true),
+      new T.MeshBasicMaterial({
+        color: skyBlue,
+        transparent: true,
+        opacity: 0.62,
+        depthWrite: false,
+        blending: T.AdditiveBlending,
+      }),
+    );
+    streak.rotation.x = Math.PI / 2;
+    streak.position.set(s * 0.37, 0.057, 1.15);
+    trails.push(streak);
+    pilot.add(streak);
+  }
+  function dress(id) {
+    skins.forEach((m, i) => (m.visible = id === i));
+    for (const o of [...jets, ...trails]) o.material.color.setHex(paints[id][3]);
+  }
+  const shards = new T.BufferGeometry();
+  const coords = new Float32Array(72 * 3);
+  shards.setAttribute('position', new T.BufferAttribute(coords, 3));
+  const sparks = new T.Points(
+    shards,
+    new T.PointsMaterial({ size: 0.134, transparent: true, depthWrite: false }),
+  );
+  sparks.visible = false;
+  scene.add(sparks);
+  function explode(star) {
+    sparks.position.copy(pilot.position);
+    sparks.visible = true;
+    sparks.material.color.setHex(star ? 0x63fbff : 0xffda57);
+  }
+  function particles() {
+    if (!sparks.visible) return;
+    const time = 0.86 - linger;
+    if (time > 0.66) {
+      sparks.visible = false;
+      return;
+    }
+    sparks.material.opacity = 1 - time / 0.66;
+    for (let i = 0; i < 72; i++) {
+      const radius = 0.61 + time * (2 + (i % 13) * 0.56);
+      coords[i * 3] = Math.sin(i * 2.4) * radius;
+      coords[i * 3 + 1] = Math.cos(i * 2.4) * radius;
+      coords[i * 3 + 2] = ((i % 7) - 5) * time;
+    }
+    shards.attributes.position.needsUpdate = true;
+    sparks.frustumCulled = false;
+  }
   const escorts = [shuttle(), shuttle()];
   escorts.forEach((p) => {
     scene.add(p);
     p.scale.setScalar(1.15);
     flare(p, 0, 0, 1.16, 0x86ebff, 1.62);
   });
-  const gates = lanes[0].map((_, i) => {
-    const gate = new T.Group();
-    const g = new T.Mesh(
-      new T.TorusGeometry(1.53, 0.105, 8, 56),
-      new T.MeshBasicMaterial({ color: 0xffcc65 }),
+  function hoop(star) {
+    const gate = new T.Group(),
+      c = star ? 0x27efff : 0xffc343;
+    const metal = new T.MeshStandardMaterial({ color: 0x15294a, metalness: 0.36, roughness: 0.35 });
+    const neon = new T.MeshBasicMaterial({ color: c });
+    gate.add(
+      new T.Mesh(new T.TorusGeometry(1.53, 0.12, 8, 56), neon),
+      new T.Mesh(new T.TorusGeometry(1.72, 0.055, 6, 56), metal),
     );
-    gate.add(g);
-    const band = new T.Mesh(
-      new T.TorusGeometry(1.72, 0.039, 6, 56),
-      new T.MeshBasicMaterial({ color: 0x18314e }),
-    );
-    gate.add(band);
+    const braces = new T.InstancedMesh(new T.BoxGeometry(0.235, 0.386, 0.217), metal, 6);
+    gate.add(braces);
     for (let j = 0; j < 6; j++) {
-      const l = new T.Mesh(
-        new T.BoxGeometry(0.208, 0.368, 0.21),
-        new T.MeshStandardMaterial({ color: 0x223047 }),
-      );
-      const a = (j * Math.PI) / 3;
-      l.rotation.z = a;
-      l.position.set(-1.67 * Math.sin(a), 1.67 * Math.cos(a), 0);
-      gate.add(l);
-      flare(gate, l.position.x, l.position.y, 0.165, 0xffc439, 0.91);
+      const a = (j * Math.PI) / 3,
+        x = -1.67 * Math.sin(a),
+        y = 1.67 * Math.cos(a);
+      braces.setMatrixAt(j, new T.Matrix4().makeRotationZ(a).setPosition(x, y, 0));
+      flare(gate, x, y, 0.165, c, 0.96);
     }
-    const z = gateZ(i);
-    gate.position.set(0, altitude(z), z);
+    if (star) {
+      const path = new T.Shape();
+      for (let i = 0; i < 10; i++) {
+        const a = (i * Math.PI) / 5,
+          r = i % 2 ? 0.305 : 0.691;
+        path[i ? 'lineTo' : 'moveTo'](r * Math.sin(a), r * Math.cos(a));
+      }
+      path.closePath();
+      const shape = new T.Mesh(
+        new T.ExtrudeGeometry(path, {
+          depth: 0.09,
+          bevelSize: 0.051,
+          bevelThickness: 0.039,
+          bevelSegments: 1,
+        }),
+        new T.MeshBasicMaterial({ color: 0x064d86 }),
+      );
+      const face = new T.Mesh(new T.ShapeGeometry(path), neon);
+      face.position.z = 0.163;
+      shape.add(face);
+      gate.add(shape);
+      gate.scale.setScalar(0.796);
+    }
     scene.add(gate);
     return gate;
-  });
+  }
+  const gates = lanes[0].map((_, i) => ({
+    gold: hoop(false),
+    blue: forks.includes(i) ? hoop(true) : null,
+  }));
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.095;
@@ -282,8 +361,9 @@ export function world(canvas, notify) {
     frame,
     aspect = 1,
     base = 0,
-    passed = 0,
-    hits = 0,
+    score = newFlight(),
+    view = 0,
+    boost = 0,
     feedback = '',
     linger = 0,
     course = 0;
@@ -292,25 +372,61 @@ export function world(canvas, notify) {
     notify({
       mode,
       route,
-      passed,
-      hits,
+      ...score,
+      view,
+      star: starLane(route, score.passed),
       feedback,
       goal,
       x,
-      next: lanes[route][passed] ?? 0,
+      next: lanes[route][score.passed] ?? 0,
       progress: clamp((274 - z) / 267, 0, 1),
     });
   }
-  function hangar() {
+  let clean = false;
+  function frameModel(hidden = clean) {
+    clean = hidden;
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight;
+    if (hidden || mode !== 'hangar') return camera.clearViewOffset();
+    const landscape = h <= 590 && w >= 600;
+    const desktop = w >= 900 && h > 590;
+    const horizontal = landscape ? 0.177 : desktop ? 0.114 : 0;
+    const vertical = landscape ? 0.028 : desktop ? 0.063 : h <= 590 ? 0.044 : 0.022;
+    camera.setViewOffset(w, h, w * horizontal, h * vertical, w, h);
+  }
+  function hangar(v = 0) {
+    view = v;
+    boost = 0;
+    sparks.visible = false;
+    trails.forEach((t) => (t.visible = false));
+    pilot.visible = true;
+    pilot.position.set(0, 0.392, 6);
+    pilot.rotation.set(0, 0, 0);
+    gates.forEach(({ gold, blue }) => {
+      gold.visible = false;
+      if (blue) blue.visible = false;
+    });
     mode = 'hangar';
-    pilot.visible = false;
-    gates.forEach((o) => (o.visible = false));
+
+    frameModel();
     controls.enabled = true;
-    controls.target.set(0, 0, 0);
-    controls.autoRotate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const [tx, ty, tz, dx, dy, dz, wide, tall] = [
+      [0, 0, 0, -0.596, 0.345, 0.807, 42, 36.8],
+      [3.76, 1.62, -2.24, -1.05, 0.53, -0.76, 12.6, 11.9],
+      [-8.45, 0.14, 9.28, -0.62, 0.91, 0.87, 9.8, 8.9],
+      [0, 0.46, 6, -0.62, 0.45, 0.92, 4.74, 4.06],
+    ][view];
+    controls.target.set(tx, ty, tz);
+    controls.minDistance = [14, 5, 4, 2.4][view];
+    controls.maxPolarAngle = view ? 1.58 : 1.99;
+    controls.autoRotate = !view && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     controls.autoRotateSpeed = 0.55;
-    const distance = Math.max(41, 36.8 / Math.min(1.52, aspect));
-    camera.position.set(-0.596, 0.312, 0.807).normalize().multiplyScalar(distance);
+    const distance =
+      Math.max(wide, tall / Math.min(1.52, aspect)) *
+      (aspect < 0.85
+        ? 1
+        : Math.max(1.075, (base >= 900 || canvas.clientHeight <= 590 ? 1.79 : 1.25) / aspect));
+    camera.position.set(dx, dy, dz).normalize().multiplyScalar(distance).add(controls.target);
     controls.update();
     report();
   }
@@ -327,7 +443,7 @@ export function world(canvas, notify) {
     camera.fov = aspect < 0.85 ? 57 : 44;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
-    if (start || mode === 'hangar') hangar();
+    if (start || mode === 'hangar') hangar(view);
   }
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
@@ -342,19 +458,28 @@ export function world(canvas, notify) {
   }
   function start() {
     mode = 'air';
+    frameModel();
     controls.enabled = false;
     pilot.visible = true;
     goal = x = 0;
     z = 274;
-    passed = hits = 0;
+    score = newFlight();
+    boost = linger = 0;
+    sparks.visible = false;
+    trails.forEach((t) => (t.visible = true));
     speed = [10.4, 12.7, 15][route];
     feedback = '';
     course = 0;
     pointer = null;
     keys.clear();
     gates.forEach((g, i) => {
-      g.position.x = lanes[route][i];
-      g.visible = true;
+      const depth = gateZ(i);
+      g.gold.position.set(lanes[route][i], altitude(depth), depth);
+      g.gold.visible = i < 2;
+      if (g.blue) {
+        g.blue.position.set(starLane(route, i), altitude(depth), depth);
+        g.blue.visible = i < 2;
+      }
     });
     report();
   }
@@ -408,22 +533,42 @@ export function world(canvas, notify) {
     if (keys.has('ArrowRight') || keys.has('d')) goal = Math.min(4, goal + dt * 5.6);
     if (keys.has('ArrowLeft') || keys.has('a')) goal = Math.max(-4, goal - dt * 5.6);
     if (z < 37) goal = 0;
+    const oldX = x,
+      oldZ = z;
     const vx = (goal - x) * (1 - Math.exp(-dt * 8));
     x += vx;
-    z = Math.max(6, z - dt * speed * clamp((z - 4) / 24, 0.18, 1));
-    const y = altitude(z) - 0.75 * (1 - clamp((z - 6) / 13, 0, 1));
+    z = Math.max(6, z - dt * speed * (boost > 0 ? 1.22 : 1) * clamp((z - 4) / 24, 0.18, 1));
+    const y = altitude(z) - 0.658 * (1 - clamp((z - 6) / 13, 0, 1));
     pilot.position.set(x, y, z);
     pilot.rotation.z = T.MathUtils.damp(pilot.rotation.z, clamp((x - goal) * 0.39, -0.7, 0.7), 7, dt);
     pilot.rotation.x = z > 14 ? -0.064 : 0;
-    if (passed < gates.length && z <= gateZ(passed)) {
-      const good = hit(lanes[route][passed], x);
-      gates[passed].visible = false;
-      passed++;
-      if (good) hits++;
-      feedback = good ? '穿越成功' : '错过航标';
-      linger = 0.79;
+    boost = Math.max(0, boost - dt);
+    if (score.passed < gates.length && z <= gateZ(score.passed)) {
+      // Evaluate the lateral position on the ring plane, even on a slow frame.
+      const fraction = (oldZ - gateZ(score.passed)) / (oldZ - z);
+      score = cross(score, route, T.MathUtils.lerp(oldX, x, fraction));
+      if (score.bonus) {
+        explode(score.star);
+        if (score.star) boost = 1.11;
+        feedback = (score.star ? '星环加速' : score.center ? '正中圆心' : '穿越成功') + '  +' + score.bonus;
+      } else feedback = '错过航标';
+      linger = 0.86;
     }
-    for (const g of gates) g.rotation.z += dt * 0.47;
+    gates.forEach(({ gold, blue }, i) => {
+      const active = i >= score.passed && i <= score.passed + 1;
+      gold.visible = active;
+      if (blue) {
+        blue.visible = active;
+        blue.rotation.z = 0.19 * Math.sin(clock * 2.51);
+      }
+      if (active) gold.rotation.z += dt * 0.47;
+    });
+    for (const t of trails) {
+      t.visible = z > 29;
+      t.scale.y = (boost ? 2.62 : 0.91) + 0.12 * Math.sin(clock * 43);
+      t.position.z = 1.161 + t.scale.y * 0.5;
+    }
+    particles();
     if ((linger -= dt) < 0) feedback = '';
     const follow = clamp((36 - z) / 30, 0, 1);
     const dist = T.MathUtils.lerp(Math.max(6.5, 6.18 / Math.min(aspect, 1)), 5.5, follow * follow);
@@ -496,5 +641,5 @@ export function world(canvas, notify) {
     key.shadow.dispose();
     renderer.dispose();
   }
-  return { hangar, start, season, pause, dispose };
+  return { hangar, start, season, pause, dress, frameModel, dispose };
 }

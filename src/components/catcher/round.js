@@ -17,6 +17,7 @@ export function newRound() {
     target: -1,
     carried: -1,
     caught: [false, false],
+    crowns: [false, false],
     left: chances,
     notice: '抓齐蛋糕和拉面，解锁约会照',
   };
@@ -39,11 +40,14 @@ export function press(g) {
   }
   if (g.phase === 'grip') {
     g.good = Math.abs(g.pressure - 0.5) <= 0.18;
-    g.notice = g.good
-      ? '夹紧啦！'
-      : g.pressure < 0.5
-        ? '力气小了点，等指针进绿区'
-        : '用力过头啦，在绿区收爪';
+    if (g.good && Math.abs(g.pressure - 0.5) <= 0.07) g.crowns[g.target] = true;
+    g.notice = g.crowns[g.target]
+      ? '正中金线！获得小皇冠'
+      : g.good
+        ? '夹紧啦！'
+        : g.pressure < 0.5
+          ? '力气小了点，等指针进绿区'
+          : '用力过头啦，在绿区收爪';
     setPhase(g, 'close');
     return g.good ? 'yes' : 'no';
   }
@@ -88,7 +92,9 @@ export function tick(g, delta) {
         if (g.carried >= 0) {
           g.caught[g.carried] = true;
           g.flash = 0;
-          g.notice = '抓到' + names[g.carried] + '啦！还差' + names[1 - g.carried];
+          g.notice = g.crowns[g.target]
+            ? '完美收爪！' + names[g.target] + '戴上了皇冠'
+            : '抓到' + names[g.carried] + '啦！还差' + names[1 - g.carried];
         }
         g.carried = -1;
         setPhase(g, 'open');

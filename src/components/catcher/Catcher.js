@@ -4,7 +4,7 @@ import { makeStage } from './stage';
 import { names, newRound, press, tick } from './round';
 import './catcher.css';
 
-function savePhoto(canvas, left) {
+function savePhoto(canvas, left, crowns) {
   const sheet = document.createElement('canvas');
   sheet.width = 1080;
   sheet.height = 1220;
@@ -20,7 +20,7 @@ function savePhoto(canvas, left) {
   c.textAlign = 'center';
   c.fillStyle = '#783744';
   c.font = 'bold 62px sans-serif';
-  c.fillText('蛋糕  ♥  拉面', 540, 1092);
+  c.fillText(crowns === 2 ? '双皇冠  ♥  完美约会' : '蛋糕  ♥  拉面', 540, 1092);
   c.fillStyle = '#b7625d';
   c.font = 'bold 33px sans-serif';
   c.fillText(
@@ -99,7 +99,7 @@ export default function Catcher({ onGoBack, music, toggleMusic }) {
     const loop = (now) => {
       const g = game.current,
         old = g.phase;
-      const delta = Math.min(0.06, (now - prev) / 1000);
+      const delta = Math.min(0.06, Math.max(0, (now - prev) / 1000));
       prev = now;
       tick(g, delta);
       if (old !== g.phase) {
@@ -135,12 +135,13 @@ export default function Catcher({ onGoBack, music, toggleMusic }) {
     grip = phase === 'grip';
   const label =
     won || lost ? '再来一局' : grip ? '收爪' : ready ? '下爪' : phase === 'lower' ? '下降中' : '收爪中';
+  const crowns = view.crowns.filter(Boolean).length;
   const hint = won
     ? '滑动选角度，拍张纪念照'
     : lost
       ? '代币用完啦，差一点就抓齐了'
       : grip
-        ? '等指针进入绿区，点「收爪」'
+        ? '绿区收爪，正中金线得皇冠'
         : phase === 'lower'
           ? '准备收爪…'
           : notice;
@@ -151,7 +152,7 @@ export default function Catcher({ onGoBack, music, toggleMusic }) {
           <button onClick={onGoBack} aria-label="返回大厅">
             <ChevronLeft />
           </button>
-          <h1>{won ? '约会套餐集齐啦' : '心动夹夹乐'}</h1>
+          <h1>{won ? (crowns === 2 ? '双皇冠约会！' : '约会套餐集齐啦') : '心动夹夹乐'}</h1>
           <button onClick={toggleMusic} aria-label={music ? '关闭音乐' : '开启音乐'}>
             {music ? <Volume2 /> : <VolumeX />}
           </button>
@@ -205,7 +206,7 @@ export default function Catcher({ onGoBack, music, toggleMusic }) {
                     className="cc-photo"
                     onClick={() => {
                       stage.current.render(game.current, true);
-                      savePhoto(canvas.current, left);
+                      savePhoto(canvas.current, left, crowns);
                     }}
                   >
                     <Camera size={21} />

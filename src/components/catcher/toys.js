@@ -4,6 +4,7 @@ import * as T from 'three';
 // separate so the same figures can also be posed in Blender.
 export function toyKit() {
   const geometry = new T.SphereGeometry(1, 32, 22);
+  const detail = new T.SphereGeometry(1, 12, 8);
   const materials = new Map();
   function material(color, glossy = false) {
     const key = color + (glossy ? '-' : '');
@@ -26,7 +27,7 @@ export function toyKit() {
     return obj;
   }
   function ball(parent, color, x, y, z, a, b = a, c = a, tilt = 0, glossy = false) {
-    const obj = new T.Mesh(geometry, material(color, glossy));
+    const obj = new T.Mesh(Math.max(a, b, c) < 0.12 ? detail : geometry, material(color, glossy));
     obj.position.set(x, y, z);
     obj.scale.set(a, b, c);
     obj.rotation.z = tilt;
@@ -84,8 +85,53 @@ export function toyKit() {
         const a = (i * Math.PI) / 6,
           x = Math.sin(a),
           z = Math.cos(a);
-        ball(root, cream, x * 0.622, 1.098, z * 0.622, 0.17, i % 2 ? 0.214 : 0.275, 0.17);
+
         ball(root, i % 2 ? '#ff7480' : red, x * 0.742, 0.558, z * 0.742, 0.059, 0.073, 0.059);
+      }
+      // Piped cream twists as it narrows. Keep each dollop in a single shared mesh.
+      const icing = new T.SphereGeometry(1, 28, 14);
+      const pos = icing.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i),
+          y = pos.getY(i),
+          z = pos.getZ(i);
+        const r = (0.89 - 0.29 * y) * (1 + 0.16 * Math.sin(7 * Math.atan2(z, x) + 3 * y));
+        pos.setXYZ(i, x * r + 0.19 * y * y, y, z * r);
+      }
+      icing.computeVertexNormals();
+      for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI) / 6;
+        const swirl = new T.Mesh(icing, material(cream));
+        swirl.position.set(0.603 * Math.sin(a), 1.132, 0.603 * Math.cos(a));
+        swirl.scale.set(0.188, i % 2 ? 0.199 : 0.239, 0.192);
+        swirl.rotation.y = a;
+        root.add(swirl);
+        const drop = ball(
+          root,
+          cream,
+          Math.sin(a) * 0.733,
+          1.016,
+          Math.cos(a) * 0.733,
+          0.084,
+          i % 2 ? 0.112 : 0.162,
+          0.048,
+        );
+        drop.rotation.y = a;
+        for (let j = 0; j < 3; j++) {
+          const u = a + 0.141 * j;
+          const sprinkle = ball(
+            root,
+            ['#ff647a', '#fffbcc', '#ffb13b'][j],
+            Math.sin(u) * 0.753,
+            0.311 + 0.059 * Math.sin(13 * u),
+            Math.cos(u) * 0.753,
+            0.017,
+            0.044,
+            0.014,
+            0.81 * Math.sin(i + j),
+          );
+          sprinkle.rotation.y = u;
+        }
       }
       for (const k of [-1, 1]) {
         const berry = part(root, 'Berry', k * 0.263, 1.435, k * 0.06);
@@ -105,6 +151,12 @@ export function toyKit() {
             0.032,
             0.02,
           );
+        }
+        for (let j = 0; j < 18; j++) {
+          const h = 0.16 * Math.floor(j / 6) - 0.18,
+            a = j * 2.394;
+          const radius = 0.256 * Math.sqrt(1 - (h / 0.321) ** 2);
+          ball(berry, '#ffdfa1', radius * Math.sin(a), h, radius * Math.cos(a), 0.012, 0.019, 0.012);
         }
         ball(berry, leaf, 0, 0.302, 0, 0.046, 0.092, 0.047);
       }
@@ -130,6 +182,7 @@ export function toyKit() {
       band(0.809, 0.83, 0.02, '#ffcb4b');
       for (let i = 0; i < 16; i++) {
         const a = (i * Math.PI) / 8;
+        if (Math.cos(a) > 0.55) continue;
         ball(root, cream, 0.731 * Math.sin(a), 0.634, 0.731 * Math.cos(a), 0.062, 0.067, 0.061);
       }
       ball(root, '#fcb452', 0, 0.951, 0, 0.777, 0.074, 0.777);
@@ -177,8 +230,98 @@ export function toyKit() {
           [0.349, 1.405, -0.206],
           [0.539 + i * 0.168, 1.86, -0.205],
         ]);
+      // Scalloped fish cake and a raspberry spiral.
+      const naruto = part(root, 'Swirl', -0.406, 1.203, 0.221);
+      naruto.rotation.set(-0.67, 0.22, 0.29);
+      for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI) / 6;
+        ball(naruto, cream, 0.164 * Math.sin(a), 0.164 * Math.cos(a), 0, 0.064, 0.064, 0.042);
+      }
+      ball(naruto, cream, 0, 0, 0, 0.178, 0.178, 0.052);
+      line(
+        naruto,
+        '#ff5176',
+        0.018,
+        Array.from({ length: 24 }, (_, j) => [
+          0.006 * j * Math.cos(0.46 * j),
+          0.006 * j * Math.sin(0.46 * j),
+          0.049,
+        ]),
+      );
+      for (let i = 0; i < 3; i++) {
+        const a = i * 2.32;
+        const curl = new T.Mesh(new T.TorusGeometry(0.072, 0.022, 8, 18), material('#78bd4c'));
+        curl.rotation.set(1.05, 0.2 * i, 0.05);
+        curl.position.set(0.491 + 0.088 * Math.sin(a), 1.132 + i * 0.038, -0.189 + 0.091 * Math.cos(a));
+        root.add(curl);
+      }
+      for (let i = 0; i < 2; i++) {
+        const x = 0.539 + i * 0.168;
+        for (let j = 0; j < 3; j++) {
+          const t = 0.82 + 0.064 * j;
+          ball(
+            root,
+            j === 1 ? red : '#ffd879',
+            0.349 + (x - 0.349) * t,
+            1.405 + 0.455 * t,
+            -0.205,
+            0.041,
+            0.019,
+            0.04,
+            -0.394 - i * 0.31,
+          );
+        }
+      }
     }
-    return { root };
+    // Small, animated chocolate and sugar faces follow the curves of the plate.
+    const eyes = [];
+    const dark = cake ? '#532630' : '#461932',
+      height = cake ? 0.782 : 0.589;
+    for (const s of [-1, 1]) {
+      const eye = part(root, 'Eye', s * 0.228, height, cake ? 0.716 : 0.721);
+      eye.rotation.y = 0.31 * s;
+      eye.rotation.x = cake ? 0 : 0.37;
+      ball(eye, dark, 0, 0, 0.012, 0.067, 0.082, 0.035, 0, true);
+      ball(eye, '#fffbf2', -0.018, 0.029, 0.044, 0.022, 0.024, 0.009);
+      ball(eye, '#ffca86', 0.018, -0.029, 0.045, 0.011, 0.01, 0.006);
+      eyes.push(eye);
+      const cheek = ball(
+        root,
+        cake ? '#ff7985' : '#ffa692',
+        s * 0.381,
+        height - 0.062,
+        cake ? 0.646 : 0.627,
+        0.091,
+        0.045,
+        0.023,
+        0.06 * s,
+      );
+      cheek.rotation.y = s * 0.559;
+      cheek.rotation.x = cake ? 0 : 0.37;
+    }
+    const lip = cake ? 0.754 : 0.756;
+    line(root, dark, 0.018, [
+      [-0.084, height, lip],
+      [0, height - 0.051, cake ? lip + 0.002 : lip - 0.018],
+      [0.084, height, lip],
+    ]);
+    const crown = part(root, 'Festival crown', cake ? -0.418 : -0.295, cake ? 1.71 : 1.515, 0.064);
+    crown.rotation.z = 0.27;
+    const brass = material('#ffc324', true);
+    const base = new T.Mesh(new T.CylinderGeometry(0.183, 0.139, 0.129, 24), brass);
+    crown.add(base);
+    for (let i = 0; i < 7; i++) {
+      const a = (i * Math.PI * 2) / 7,
+        x = Math.sin(a),
+        z = Math.cos(a);
+      const point = new T.Mesh(new T.ConeGeometry(0.089, 0.198, 6), brass);
+      point.position.set(0.17 * x, 0.104, 0.17 * z);
+      crown.add(point);
+      ball(crown, cream, 0.17 * x, 0.209, 0.17 * z, 0.032);
+    }
+    ball(crown, '#ec2859', 0, 0.012, 0.165, 0.048, 0.061, 0.032, 0, true);
+    crown.visible = false;
+    return { root, eyes, crown };
   }
   return { ball, part, material, line, makeToy };
 }
