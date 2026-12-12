@@ -15,6 +15,8 @@ function bestOf(route) {
 export default function DuelHUD({ hud, engine, back, replay, unlockAudio }) {
   const { duel: d, frozen, route } = hud;
   const [best, record] = useState(() => bestOf(route));
+  const count = d.links.length;
+  const coarse = window.matchMedia('(pointer:coarse)').matches;
   const end = ['won', 'lost'].includes(d.phase);
   const ready = d.phase === 'ready';
   const win = d.phase === 'won';
@@ -36,7 +38,7 @@ export default function DuelHUD({ hud, engine, back, replay, unlockAudio }) {
       <div className="battle-info">
         <div className="battle-stats">
           <b>
-            0{d.round + 1} <i>/</i> 03　{waves[d.round]}
+            <i>0{d.round + 1}</i>　{waves[d.round]}
           </b>
           <strong>{String(d.points).padStart(5, '0')}</strong>
         </div>
@@ -57,12 +59,33 @@ export default function DuelHUD({ hud, engine, back, replay, unlockAudio }) {
       </div>
       {!end && !frozen && d.phase !== 'upgrade' && (
         <>
+          {d.storm && (
+            <div
+              className={'city-wave' + (d.storm.safe ? ' safe' : '')}
+              style={{
+                '--mid': d.storm.x + 'px',
+                '--gap': d.storm.half + 'px',
+                '--sweep': d.jet[1] - 154 * (1 - d.storm.progress) + 'px',
+              }}
+            >
+              <i />
+              <span>⌄</span>
+              <i />
+            </div>
+          )}
           {d.foes.map((f) => (
             <div
               key={f.id}
-              className={'battle-foe' + (f.wind > 0.53 ? ' charging' : '')}
-              style={{ ...at(f.pos), '--above': (f.boss ? 1.92 : 0.82) * d.unit + 'px' }}
+              className={
+                'battle-foe' +
+                (d.links.includes(f.id) ? ' tagged' : '') +
+                (f.wind > 0.53 ? ' charging' : '')
+              }
+              style={{ ...at(f.pos), '--above': (f.boss ? 1.89 : 0.72) * d.unit + 'px' }}
             >
+              {d.links.includes(f.id) && (
+                <strong>{f.boss ? '×' + count : d.links.indexOf(f.id) + 1}</strong>
+              )}
               {!f.boss && (
                 <div>
                   <i style={{ width: (f.hp / f.max) * 100 + '%' }} />
@@ -79,17 +102,32 @@ export default function DuelHUD({ hud, engine, back, replay, unlockAudio }) {
           ))}
           <div
             className={'battle-aim' + (d.lock !== null ? ' locked' : '')}
-            style={{ ...at(d.aim), width: d.unit * d.range * 1.7, height: d.vertical * d.range * 1.7 }}
+            style={{ ...at(d.aim), width: d.unit * d.range * 1.46, height: d.vertical * d.range * 1.21 }}
           >
             <i />
             <i />
             <i />
             <i />
           </div>
-          {d.perfect > 0 ? (
+          {d.storm ? (
+            <div className="battle-combo warn">
+              {d.storm.safe ? '已入安全区' : '横扫 · 移入蓝区'}　{d.storm.left.toFixed(1)}s
+            </div>
+          ) : d.escaped > 0 ? (
+            <div className="battle-combo">闪避成功 +150</div>
+          ) : d.surge > 0 ? (
+            <div className="battle-combo flash-combo">{d.volley} 重闪击</div>
+          ) : d.perfect > 0 ? (
             <div className="battle-combo">完美反击 +120</div>
           ) : (
             d.combo >= 3 && <div className="battle-combo">{d.combo} 连击</div>
+          )}
+          {count > 0 && (
+            <div className="arc-meter" style={{ ...at(d.aim), marginTop: d.vertical * 0.81 + 7 }}>
+              {[0, 1, 2, ...(count > 3 ? [3] : [])].map((i) => (
+                <i key={i} className={i < count ? 'full' : ''} />
+              ))}
+            </div>
           )}
           {d.phase === 'clear' ? (
             <strong className="battle-clear">{d.round === 2 ? '空域已清空' : '突破成功'}</strong>
@@ -97,26 +135,38 @@ export default function DuelHUD({ hud, engine, back, replay, unlockAudio }) {
             <div className="battle-bottom">
               <div className={'battle-tip' + (danger ? ' danger' : '')}>
                 <b>
-                  {ready
-                    ? '拖动出击'
-                    : perfect
-                      ? '现在翻滚！'
-                      : d.roll > 0
-                        ? '翻滚中'
-                        : danger
-                          ? d.cool > 0
-                            ? '快移开，躲红球！'
-                            : '点翻滚，反击！'
-                          : d.lock !== null
-                            ? '已锁定 · 自动攻击'
-                            : '移动准星追击'}
+                  {d.storm
+                    ? d.storm.safe
+                      ? '保持位置'
+                      : '移入蓝区或翻滚'
+                    : ready
+                      ? '按住拖动，松手闪击'
+                      : perfect
+                        ? '现在翻滚！'
+                        : d.roll > 0
+                          ? '翻滚中'
+                          : danger
+                            ? d.cool
+                              ? '移开躲避'
+                              : '翻滚反击'
+                            : count
+                              ? count + ' 重锁定 · 松手闪击'
+                              : !d.charged
+                                ? '闪击恢复中'
+                                : boss
+                                  ? '跟住首领，蓄满三重'
+                                  : '扫过敌机，松手闪击'}
                 </b>
                 <span>
-                  {ready
-                    ? '拖动追击，自动攻击 · 翻滚反击'
+                  {d.storm
+                    ? '红光掠过前躲开'
                     : danger && !d.cool
                       ? '光圈变金时翻滚，触发完美反击'
-                      : '拖动或方向键移动 · 空格翻滚'}
+                      : coarse
+                        ? boss
+                          ? '持续按住蓄力 · 红球靠近时翻滚'
+                          : '划过多架可连锁 · 三重清除红球'
+                        : '鼠标拖动或方向键 + X · 空格翻滚'}
                 </span>
               </div>
               <button
@@ -170,15 +220,15 @@ export default function DuelHUD({ hud, engine, back, replay, unlockAudio }) {
       {(end || frozen) && (
         <div className="battle-shade">
           <div className="battle-panel">
-            <small>云海空战　/　{['日落', '极光', '夜航'][route]}</small>
+            <small>夜城追击　/　{['日落', '极光', '夜航'][route]}</small>
             <h2>{frozen ? '空战暂停' : win ? '风暴领主已击败' : '能量耗尽'}</h2>
             <strong className="battle-total">
               {d.points} <em>分</em>
             </strong>
             <p>
-              击败 {d.kills} 架 · 最高 {d.top} 连击 · 完美反击 {d.counters} 次
+              击败 {d.kills} 架 · {d.top} 连击 · 最高 {d.maxLinks} 重闪击
             </p>
-            <p>{frozen ? '追住目标自动攻击，翻滚抵消红球并反击' : '本航线最佳 ' + best + ' 分'}</p>
+            <p>{frozen ? '按住扫过目标，松手闪击。三重以上可清除红球。' : '本航线最佳 ' + best + ' 分'}</p>
             <button className="sky-launch" onClick={() => (frozen ? engine.pause() : replay())}>
               <RotateCcw size={18} />
               {frozen ? '继续空战' : '再战一局'}

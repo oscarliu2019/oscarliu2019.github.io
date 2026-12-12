@@ -118,6 +118,8 @@ export default function Sky({ onGoBack, music, toggleMusic }) {
     const ac = audio.current;
     if (!ac || !audible.current || ac.state !== 'running') return;
     const [hz, tail, length, vol] = {
+      alert: [320, 620, 0.44, 0.07],
+      surge: [1450, 117, 0.43, 0.102],
       hit: [840, 1260, 0.063, 0.025],
       hurt: [177, 57, 0.32, 0.081],
       roll: [225, 1244, 0.31, 0.06],
@@ -180,10 +182,10 @@ export default function Sky({ onGoBack, music, toggleMusic }) {
   }, [clear]);
   const hangar = mode === 'hangar';
   return (
-    <main className={clear ? 'sky unobstructed' : 'sky'}>
+    <main className={hud.duel ? 'sky skyline' : clear ? 'sky unobstructed' : 'sky'}>
       <canvas
         ref={canvas}
-        aria-label={hud.duel ? '拖动准星追击，点翻滚反击' : '云海方舟，拖动旋转，双指缩放'}
+        aria-label={hud.duel ? '按住拖过多架敌机，松手闪击，点翻滚反击' : '云海方舟，拖动旋转，双指缩放'}
         onPointerDown={() => {
           if (hud.duel) unlockAudio();
         }}
@@ -197,7 +199,15 @@ export default function Sky({ onGoBack, music, toggleMusic }) {
             <ArrowLeft />
           </button>
           <strong>
-            YUAN <i>/</i> 07
+            {hud.duel ? (
+              <>
+                <i>Y</i> / 夜城追击
+              </>
+            ) : (
+              <>
+                YUAN <i>/</i> 07
+              </>
+            )}
           </strong>
           <button aria-label={music ? '关闭音乐' : '开启音乐'} onClick={toggleMusic}>
             {music ? <Volume2 /> : <VolumeX />}
@@ -293,7 +303,7 @@ export default function Sky({ onGoBack, music, toggleMusic }) {
                 </div>
                 <p>
                   {view === 0
-                    ? '空战闯三波 · 穿环赢涂装 · 航线决定难度'
+                    ? '夜城追击 · 空战闯三波，穿环赢涂装'
                     : owned[route + 1]
                       ? '已解锁「' + paints[route + 1][0] + '」 · 最高 ' + pointsBest[route] + ' 分'
                       : '过 5 环通关 · 其中有 2 个蓝星环就送涂装'}

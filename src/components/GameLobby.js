@@ -128,7 +128,7 @@ function GameLobby({ onStartGame, onMusic, music, filter, setFilter }) {
                 <Orbit size={16} /> 3D · 空战
               </small>
               <b>云海方舟</b>
-              <span>追击机群，挑战风暴领主</span>
+              <span>夜城追击 · 松手连锁闪击</span>
               <i>
                 去登舰 <ChevronRight size={16} />
               </i>

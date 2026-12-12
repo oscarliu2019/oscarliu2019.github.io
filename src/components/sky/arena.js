@@ -1,187 +1,21 @@
+import { ribbons } from './ribbons';
+import { falcon } from './falcon';
 import * as T from 'three';
+import { nightCity } from './city';
 import { clamp, closeBall, perfectWindow } from './duel';
 import { randomStream } from './ship';
 
 const tau = Math.PI * 2;
 const lerp = T.MathUtils.lerp;
-function sentinel(leader, flare) {
-  const root = new T.Group(),
-    body = new T.Group();
-  root.add(body);
-  const metal = (c) =>
-    new T.MeshStandardMaterial({ color: c, roughness: 0.32, metalness: 0.39, flatShading: true });
-  const light = (c) => new T.MeshBasicMaterial({ color: c });
-  const pearl = metal(0x514269),
-    rim = metal(leader ? 0xffb546 : 0xfb3254),
-    black = metal(0x171632),
-    neon = light(0xff285d),
-    gold = light(0xffda70);
-  function piece(parent, g, mat, x = 0, y = 0, z = 0) {
-    const o = new T.Mesh(g, mat);
-    o.position.set(x, y, z);
-    parent.add(o);
-    return o;
-  }
-  const torus = (r, t) => new T.TorusGeometry(r, t, 6, 32);
-  piece(body, new T.IcosahedronGeometry(0.89, 1), black).scale.set(1, 0.83, 1.16);
-  const mask = piece(body, new T.DodecahedronGeometry(0.773, 0), pearl, 0, 0.008, 0.343);
-  mask.scale.set(1.18, 0.92, 0.84);
-  piece(body, torus(0.542, 0.106), rim, 0, 0, 0.805);
-  piece(body, new T.SphereGeometry(0.513, 18, 12), black, 0, 0, 0.86).scale.z = 0.44;
-  piece(body, torus(0.402, 0.04), neon, 0, 0, 1.019);
-  const eye = piece(body, new T.OctahedronGeometry(0.298), gold, 0, 0, 1.08);
-  const glint = flare(body, 0, 0, 1.215, 0xff1d53, 1.12);
-  const halo = new T.Group();
-  body.add(halo);
-  const wings = [];
-  for (const sign of [-1, 1]) {
-    const w = new T.Group();
-    body.add(w);
-    w.position.x = 0.55 * sign;
-    const fin = (path, mat, z, depth) => {
-      const poly = new T.Shape(path.map(([x, y]) => new T.Vector2(sign * x, y)));
-      return piece(
-        w,
-        new T.ExtrudeGeometry(poly, {
-          depth,
-          bevelEnabled: true,
-          bevelSegments: 1,
-          bevelSize: 0.035,
-          bevelThickness: 0.041,
-        }),
-        mat,
-        0,
-        0,
-        z,
-      );
-    };
-    fin(
-      [
-        [0, 0.34],
-        [0.56, 0.64],
-        [1.68, 0.79],
-        [1.01, 0.09],
-        [0.55, -0.51],
-        [0, -0.38],
-      ],
-      black,
-      -0.24,
-      0.47,
-    );
-    fin(
-      [
-        [0.18, 0.39],
-        [0.57, 0.66],
-        [1.72, 0.84],
-        [0.94, 0.29],
-        [0.46, 0.03],
-      ],
-      rim,
-      0.25,
-      0.116,
-    );
-    fin(
-      [
-        [0.39, -0.014],
-        [1.225, 0.362],
-        [0.77, -0.095],
-        [0.43, -0.465],
-      ],
-      pearl,
-      0.265,
-      0.09,
-    );
-    fin(
-      [
-        [0.561, 0.473],
-        [1.464, 0.742],
-        [0.79, 0.437],
-      ],
-      gold,
-      0.378,
-      0.026,
-    );
-    for (let j = 0; j < 3; j++) {
-      const l = piece(
-        w,
-        new T.BoxGeometry(0.075, 0.212, 0.049),
-        neon,
-        0.43 + j * 0.183,
-        -0.18 + j * 0.097,
-        0.388,
-      );
-      l.rotation.z = -sign * 0.44;
-    }
-    if (leader) {
-      fin(
-        [
-          [0.31, -0.37],
-          [1.35, 0.11],
-          [1.13, -0.56],
-          [1.55, -1.26],
-          [0.49, -0.754],
-        ],
-        rim,
-        -0.22,
-        0.3,
-      );
-      fin(
-        [
-          [0.31, -0.37],
-          [1.18, -0.06],
-          [1.02, -0.56],
-          [1.35, -1.053],
-          [0.51, -0.642],
-        ],
-        black,
-        0.155,
-        0.12,
-      );
-      piece(body, new T.ConeGeometry(0.194, 0.966, 6), rim, sign * 0.511, 0.811, 0.27).rotation.z =
-        -sign * 0.357;
-    }
-    wings.push(w);
-  }
-  if (leader) {
-    piece(halo, torus(1.35, 0.075), black, 0, 0, -0.49);
-    piece(halo, torus(1.31, 0.034), neon, 0, 0, -0.398);
-    for (let j = 0; j < 12; j++) {
-      const a = (j * tau) / 12;
-      const gem = piece(
-        halo,
-        new T.OctahedronGeometry(0.18),
-        j % 3 ? rim : gold,
-        Math.sin(a) * 1.357,
-        Math.cos(a) * 1.357,
-        -0.432,
-      );
-      gem.rotation.z = -a;
-      gem.scale.y = 1.91;
-    }
-  }
-  return {
-    root,
-    animate(f, t) {
-      const angry = leader && f.hp <= f.max * 0.5;
-      body.rotation.set(0.1 * Math.sin(t * 3), f.bank * 0.82, f.bank * 0.68);
-      wings.forEach(
-        (w, i) =>
-          (w.rotation.z =
-            (i ? 1 : -1) * (0.17 * Math.sin(t * 4 + f.id) + f.wind * 0.38 + (angry ? 0.4 : 0))),
-      );
-      halo.rotation.z = t * (angry ? 2.76 : 0.89);
-      eye.rotation.z = t * 2;
-      eye.scale.setScalar(1 + f.wind * 0.71);
-      glint.scale.setScalar(0.92 + f.wind * 3.3);
-      rim.emissive.setHex(f.lit > 0 ? 0xffb658 : angry ? 0xb5112c : 0x320412);
-      pearl.emissive.setHex(f.lit > 0 ? 0xff7244 : 0x000000);
-    },
-  };
-}
-export function arena({ scene, camera, canvas, flare, pilot, trails, ship, escorts }) {
+export function arena({ scene, camera, canvas, flare, pilot, trails, ship, escorts, sky, vapor }) {
   const group = new T.Group();
   scene.add(group);
-  const drones = Array.from({ length: 5 }, (_, i) => sentinel(i === 4, flare));
+  const flyCity = nightCity(group);
+  const streaks = ribbons(group);
+  const fill = new T.DirectionalLight(0x8dbaff, 1.54);
+  fill.position.set(-2, 7, 6);
+  group.add(fill);
+  const drones = Array.from({ length: 5 }, (_, i) => falcon(i === 4, flare));
   drones.forEach((d) => group.add(d.root));
   const ball = new T.SphereGeometry(1, 12, 9);
   const plain = (color) => new T.MeshBasicMaterial({ color });
@@ -255,8 +89,7 @@ export function arena({ scene, camera, canvas, flare, pilot, trails, ship, escor
   );
   dust.frustumCulled = false;
   group.add(dust);
-  const origin = new T.Vector3(),
-    startPos = ship.position.clone();
+  const origin = new T.Vector3();
   const escortPos = escorts.map((o) => o.visible);
   const dims = () => {
     const w = Math.max(1, canvas.clientWidth),
@@ -279,12 +112,12 @@ export function arena({ scene, camera, canvas, flare, pilot, trails, ship, escor
     const { w, h, unit, aim, jet } = layout();
     const span = (2 * Math.tan((camera.fov * Math.PI) / 360)) / h;
     const depth = (d) =>
-      d.boss ? 25 + 4 * Math.cos(s.time * 1.66) : 22 + Math.sin(s.time * 1.54 + d.id * 1.925) * 4;
+      d.boss ? 25 + 4 * Math.cos(s.time * 1.66) : 23 + Math.sin(s.time * 1.54 + d.id * 1.925) * 5.7;
     camera.position.set(s.x * 1.1 + Math.sin(clock * 0.6) * 1.5, 14 + s.y * 0.7, 90);
     camera.rotation.order = 'YXZ';
     camera.rotation.set(
       -0.121 + s.y * 0.043,
-      -s.x * 0.072 + 0.061 * Math.sin(clock * 0.47),
+      -s.x * 0.043 + 0.037 * Math.sin(clock * 0.47),
       clamp((s.x - s.goX) * 0.038, -0.094, 0.094),
     );
     camera.updateMatrixWorld(true);
@@ -294,7 +127,7 @@ export function arena({ scene, camera, canvas, flare, pilot, trails, ship, escor
       obj.scale.setScalar(span * distance * radius);
       obj.quaternion.copy(camera.quaternion);
     };
-    ship.position.set(-15 * Math.cos(clock * 0.145), -4, 11 * Math.cos(clock * 0.18));
+    flyCity(camera, dt, s);
     escorts.forEach((o) => (o.visible = false));
     pools.forEach((o) => (o.visible = false));
     drones.forEach((d) => (d.root.visible = false));
@@ -302,25 +135,27 @@ export function arena({ scene, camera, canvas, flare, pilot, trails, ship, escor
       if (f.hp <= 0) continue;
       const d = drones[f.boss ? 4 : f.id];
       d.root.visible = true;
-      const r = (f.boss ? 1.175 : 0.504) * unit;
+      const r = (f.boss ? 0.953 : 0.558) * unit;
       const z = depth(f);
-      place(d.root, aim(f.x, f.y), z, r * (0.52 + (0.48 * 23) / z));
+      place(d.root, aim(f.x, f.y), z, r * (0.35 + (0.65 * 23) / z));
       d.animate(f, clock);
     }
     const player = jet(s.x, s.y),
       dist = 7.5;
-    const size = Math.min(unit * 1.19, h * 0.121);
+    const size =
+      Math.min(unit * 1.24, h * 0.116) * (s.surge ? 0.88 + 0.12 * Math.cos((0.48 - s.surge) * 13) : 1);
     place(pilot, player, dist, size);
     pilot.visible = s.hp > 0;
     const roll = s.roll > 0 ? tau * (1 - s.roll / 0.79) : 0;
     pilot.rotateZ(clamp((s.x - s.goX) * 0.32, -0.83, 0.83) + roll);
-    pilot.rotateX(0.36 + (s.goY - s.y) * 0.032);
+    pilot.rotateX(0.42 + (s.goY - s.y) * 0.032);
     pilot.rotateY(-s.x * 0.04 + clamp((s.x - s.goX) * 0.19, -0.38, 0.38));
     for (const t of trails) {
-      t.visible = true;
+      t.visible = false;
       t.scale.y = (s.roll > 0 ? 2.65 : 1.17) + 0.11 * Math.sin(clock * 38);
       t.position.z = 1.16 + t.scale.y * 0.5;
     }
+    streaks(s, camera, pilot, dt, aim, jet, span, unit, player);
     function stream(o, t, a, b, za, zb, r) {
       place(o, [lerp(a[0], b[0], t), lerp(a[1], b[1], t)], lerp(za, zb, t), r);
     }
@@ -334,7 +169,7 @@ export function arena({ scene, camera, canvas, flare, pilot, trails, ship, escor
       stream(cyan(i), p.t, from, aim(foe.x, foe.y), dist + 1, depth(foe), unit * 0.148);
     });
     s.effects.forEach((e, i) => {
-      const burst = e.type === 'break',
+      const burst = e.type === 'break' || e.type === 'link',
         blue = e.type === 'roll',
         p = burst ? aim(e.x, e.y) : jet(e.x, e.y);
       const r = unit * (0.42 + e.age * (blue ? 9 : 3.68)),
@@ -343,7 +178,7 @@ export function arena({ scene, camera, canvas, flare, pilot, trails, ship, escor
         pieces = bits(i);
       place(edge, p, 6.31, r);
       place(pieces, p, 6.21, r * 1.64);
-      const c = blue ? 0x69faff : burst ? 0xffd85c : 0xff2047;
+      const c = blue ? 0x69faff : e.type === 'link' ? 0xfff4cd : burst ? 0xffa643 : 0xff2047;
       for (const o of [pieces, edge]) {
         o.material.color.setHex(c);
         o.material.opacity = alpha;
@@ -353,10 +188,10 @@ export function arena({ scene, camera, canvas, flare, pilot, trails, ship, escor
     });
     const pos = lineGeo.attributes.position;
     for (let i = 0; i < pos.count; i += 2) {
-      let z = pos.getZ(i) + dt * (s.roll ? 61 : 27);
+      let z = pos.getZ(i) + dt * (s.roll || s.surge ? 72 : 29);
       if (z > 1) z -= 123;
       pos.setZ(i, z);
-      pos.setZ(i + 1, z + (s.roll ? 2.8 : 0.66));
+      pos.setZ(i + 1, z + (s.roll || s.surge ? 3.6 : 0.8));
     }
     pos.needsUpdate = true;
     dust.quaternion.copy(camera.quaternion);
@@ -365,6 +200,16 @@ export function arena({ scene, camera, canvas, flare, pilot, trails, ship, escor
   function hud(s) {
     const { aim, jet, unit, vertical } = layout();
     return {
+      storm: s.storm
+        ? {
+            x: jet(s.storm.x, 0)[0],
+            half: unit * 0.765 * s.storm.radius,
+            left: s.storm.left,
+            progress: 1 - s.storm.left / s.storm.duration,
+            safe: Math.abs(s.x - s.storm.x) <= s.storm.radius,
+          }
+        : null,
+      escaped: s.escaped,
       phase: s.phase,
       round: s.round,
       hp: s.hp,
@@ -373,6 +218,12 @@ export function arena({ scene, camera, canvas, flare, pilot, trails, ship, escor
       top: s.top,
       combo: s.chain,
       kills: s.kills,
+      links: [...s.links],
+      maxLinks: s.maxLinks,
+      volley: s.volley.length,
+      surge: s.surge,
+      charged: s.burstDelay === 0,
+      charging: s.holding,
       deflected: s.deflected,
       perfect: s.perfect,
       counters: s.counters,
@@ -400,12 +251,13 @@ export function arena({ scene, camera, canvas, flare, pilot, trails, ship, escor
   }
   function visible(on) {
     group.visible = on;
+    ship.visible = sky.visible = vapor.visible = !on;
     if (!on) {
       pilot.scale.setScalar(1);
       pilot.visible = true;
       pilot.rotation.set(0, 0, 0);
       camera.rotation.order = 'XYZ';
-      ship.position.copy(startPos);
+
       escorts.forEach((o, i) => (o.visible = escortPos[i]));
     }
   }

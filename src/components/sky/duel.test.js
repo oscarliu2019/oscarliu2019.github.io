@@ -1,4 +1,4 @@
-import { newDuel, moveTo, step, roll, upgrade } from './duel';
+import { newDuel, moveTo, step, roll, upgrade, hold, unleash, cancel } from './duel';
 const advance = (s, n) => {
   for (let i = 0; i < n; i++) step(s, 1 / 60);
 };
@@ -55,4 +55,39 @@ test('late roll only rewards a nearby ball and shortens cooldown', () => {
   roll(s);
   expect(s.cool).toBe(4);
   expect(s.counters).toBe(1);
+});
+
+test('a sweep can hit three different aircraft between frames, once', () => {
+  const s = newDuel();
+  hold(s);
+  for (const f of s.foes) moveTo(s, f.x, f.y);
+  s.balls.push({});
+  expect(unleash(s)).toBe(3);
+  expect(s.balls).toHaveLength(0);
+  expect(s.kills).toBe(3);
+  expect(s.phase).toBe('clear');
+  expect(unleash(s)).toBe(0);
+});
+test('cancel discards marks and does not trigger a flash', () => {
+  const s = newDuel();
+  hold(s);
+  moveTo(s, 0, 0);
+  cancel(s);
+  expect(unleash(s)).toBe(0);
+  expect(s.score).toBe(0);
+});
+test.each(['gap', 'roll', 'miss'])('boss sweep resolves once with %s', (method) => {
+  const s = newDuel();
+  s.phase = 'upgrade';
+  s.round = 1;
+  upgrade(s, 1);
+  s.foes[0].hp = 27;
+  step(s, 0.01);
+  expect(s.storm).not.toBeNull();
+  moveTo(s, method === 'gap' ? s.storm.x : -s.storm.x, -2);
+  advance(s, 82);
+  if (method === 'roll') roll(s);
+  advance(s, 34);
+  expect(s.hp).toBe(method === 'miss' ? 4 : 5);
+  expect(s.storm).toBeNull();
 });

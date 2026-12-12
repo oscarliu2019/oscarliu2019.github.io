@@ -1,6 +1,6 @@
 // The arcade simulation runs without WebGL. X and Y are the coordinates on the flight display.
 export const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-export const waves = ['斥候编队', '双翼突袭', '风暴领主'];
+export const waves = ['日落港', '霓虹航道', '风暴领主'];
 export const gear = [
   { name: '星光连发', info: '自动攻击加快 40%' },
   { name: '光翼增幅', info: '锁定范围扩大 45%' },
@@ -19,6 +19,15 @@ function wave(s) {
   s.effects = [];
   s.cool = 0;
   s.roll = 0;
+  s.holding = false;
+  s.charge = 0;
+  s.links = [];
+  s.surge = 0;
+  s.burstDelay = 0;
+  s.volley = [];
+  s.storm = null;
+  s.passes = 0;
+  s.escaped = 0;
   s.perfect = 0;
   s.flash = 0;
   s.lock = null;
@@ -26,7 +35,7 @@ function wave(s) {
   s.goX = s.goY = s.x = s.y = 0;
   s.foes = Array.from({ length: count }, (_, i) => {
     const boss = s.round === 2;
-    const health = (boss ? 32 : s.round === 0 ? 5 : 6) + (boss ? 6 : 1) * s.level;
+    const health = (boss ? 43 : s.round === 0 ? 6 : 8) + (boss ? 6 : 1) * s.level;
     return {
       id: i,
       boss,
@@ -58,6 +67,7 @@ export function newDuel(level = 0) {
     skills: [],
     deflected: 0,
     counters: 0,
+    maxLinks: 0,
     kills: 0,
     chain: 0,
     top: 0,
@@ -73,8 +83,21 @@ export function newDuel(level = 0) {
 export function moveTo(s, x, y) {
   if (s.phase === 'ready') s.phase = 'live';
   if (s.phase !== 'live') return;
-  s.goX = clamp(x, -4, 4);
-  s.goY = clamp(y, -2.42, 2.42);
+  const nextX = clamp(x, -4, 4),
+    nextY = clamp(y, -2.42, 2.42);
+  // A quick finger sweep may cross a target between animation frames.
+  if (s.holding && !s.burstDelay) {
+    const dx = nextX - s.goX,
+      dy = nextY - s.goY;
+    const len = dx * dx + dy * dy;
+    for (const f of s.foes) {
+      if (!f.hp || s.links.includes(f.id)) continue;
+      const t = len ? clamp(((f.x - s.goX) * dx + (f.y - s.goY) * dy) / len, 0, 1) : 0;
+      if (Math.hypot(f.x - s.goX - t * dx, f.y - s.goY - t * dy) <= s.range) s.links.push(f.id);
+    }
+  }
+  s.goX = nextX;
+  s.goY = nextY;
 }
 export function upgrade(s, index) {
   if (s.phase !== 'upgrade' || !gear[index] || s.skills.includes(index)) return;
@@ -98,8 +121,8 @@ function positions(s, dt) {
       f.x = (k - 1) * 3.15 + Math.sin(t * 1.16 + k * Math.PI) * 0.76;
       f.y = (k === 1 ? -0.69 : 1.08) + 0.72 * Math.sin(t * 1.56 + k * Math.PI);
     } else if (s.round === 1) {
-      const a = t * 0.68 + (k * Math.PI) / 2;
-      f.x = 3.51 * Math.sin(a);
+      const a = t * 0.72 + (k * Math.PI) / 2;
+      f.x = 3.68 * Math.sin(a);
       f.y = 1.84 * Math.cos(a) + 0.39 * Math.sin(a * 3);
     } else {
       const fast = f.hp <= f.max / 2;
@@ -131,9 +154,44 @@ function damage(s, f, n) {
     pulse(s, 'break', f.x, f.y);
   }
 }
+// Sweeping the same group is deliberate: keep a mark after leaving it, then let go.
+export function hold(s) {
+  if (s.phase === 'ready') moveTo(s, s.x, s.y);
+  if (s.phase === 'live') s.holding = true;
+}
+export function cancel(s) {
+  s.holding = false;
+  s.charge = 0;
+  s.links = [];
+}
+export function unleash(s) {
+  if (!s.holding || s.phase !== 'live') return 0;
+  const tags = s.links.filter((i) => s.foes[i].hp > 0);
+  const n = tags.length;
+  cancel(s);
+  if (!n || s.burstDelay > 0) return 0;
+  s.maxLinks = Math.max(s.maxLinks, n);
+  s.surge = 0.48;
+  s.burstDelay = 0.86;
+  s.volley = tags.map((i) => ({ x: s.foes[i].x, y: s.foes[i].y }));
+  s.score += n * n * 24;
+  for (const i of tags) {
+    const f = s.foes[i];
+    damage(s, f, f.boss ? (n === 3 ? 3 : 2) : Math.min(6, 2 * n));
+    pulse(s, 'link', f.x, f.y);
+  }
+  if (n >= 3) {
+    s.deflected += s.balls.length;
+    s.balls = [];
+  }
+  if (s.foes.every((f) => !f.hp)) clearWave(s);
+  return n;
+}
 function clearWave(s) {
+  cancel(s);
   s.balls = [];
   s.shots = [];
+  s.storm = null;
   s.lock = null;
   s.delay = 0.8;
   s.phase = 'clear';
@@ -162,8 +220,41 @@ export function roll(s) {
   if (s.foes.every((f) => f.hp <= 0)) clearWave(s);
   return true;
 }
+function impact(s) {
+  if (s.roll || s.flash) return;
+  s.hp--;
+  s.flash = 1.16;
+  s.chain = 0;
+  pulse(s, 'hurt', s.x, s.y);
+  if (!s.hp) {
+    cancel(s);
+    s.phase = 'lost';
+    s.lock = null;
+  }
+}
+const gapRadius = 1.33;
+function advanceStorm(s, dt) {
+  const f = s.foes[0];
+  if (!s.storm && s.passes < 2 && f.hp / f.max <= [0.73, 0.36][s.passes]) {
+    const duration = 1.83 - s.level * 0.16;
+    s.storm = { x: s.x > 0 ? -2.23 : 2.23, left: duration, duration, radius: gapRadius };
+    s.passes++;
+    s.balls = [];
+    f.next = s.time + duration + 0.25;
+  }
+  if (!s.storm) return;
+  s.storm.left -= dt;
+  if (s.storm.left > 0) return;
+  if (s.roll || Math.abs(s.x - s.storm.x) <= gapRadius) {
+    s.score += 150;
+    s.escaped = 0.86;
+  } else impact(s);
+  s.storm = null;
+}
 export function step(s, dt) {
   if (s.phase !== 'live' && s.phase !== 'clear' && s.phase !== 'lost') return;
+  s.surge = Math.max(0, s.surge - dt);
+  s.burstDelay = Math.max(0, s.burstDelay - dt);
   s.effects = s.effects.filter((p) => (p.age += dt) < 0.76);
   if (s.phase === 'lost') return;
   if (s.phase === 'clear') {
@@ -171,14 +262,18 @@ export function step(s, dt) {
     if (s.delay <= 0) s.phase = s.round === 2 ? 'won' : 'upgrade';
     return;
   }
+  // Give the player a short breath after releasing a chain.
+  if (s.surge > 0.235) dt *= 0.33;
   s.time += dt;
-  for (const key of ['roll', 'cool', 'reload', 'perfect', 'flash', 'streak'])
+  for (const key of ['roll', 'cool', 'reload', 'perfect', 'flash', 'streak', 'escaped'])
     s[key] = Math.max(0, s[key] - dt);
   if (!s.streak) s.chain = 0;
   const a = 1 - Math.exp(-dt * 14);
   s.x += (s.goX - s.x) * a;
   s.y += (s.goY - s.y) * a;
   positions(s, dt);
+  if (s.round === 2) advanceStorm(s, dt);
+  if (s.phase === 'lost') return;
   let target = null,
     near = Infinity;
   for (const f of s.foes) {
@@ -203,10 +298,24 @@ export function step(s, dt) {
         });
       }
       f.next =
-        s.time + (f.boss ? (furious ? 1.17 : 1.49) : s.round === 1 ? 3.84 : 4.33) * (1 - s.level * 0.095);
+        s.time + (f.boss ? (furious ? 1.17 : 1.49) : s.round === 1 ? 3.37 : 4.12) * (1 - s.level * 0.095);
     }
   }
   s.lock = target?.id ?? null;
+  if (s.holding && !s.burstDelay) {
+    s.links = s.links.filter((i) => s.foes[i].hp > 0);
+    if (target) {
+      const tagged = s.links.includes(target.id);
+      if (!tagged) s.links.push(target.id);
+      if (target.boss && s.links.length < 3) {
+        s.charge += dt;
+        if (s.charge >= 0.53) {
+          s.charge = 0;
+          s.links.push(target.id);
+        }
+      }
+    }
+  }
   if (target && s.reload === 0) {
     s.reload = s.interval;
     s.shots.push({ id: ++s.serial, x: s.x, y: s.y, who: target.id, t: 0 });
@@ -231,16 +340,7 @@ export function step(s, dt) {
   s.balls = s.balls.filter((p) => {
     p.t += dt / p.duration;
     if (p.t < 1) return true;
-    if (!s.roll && !s.flash && closeBall(s, p)) {
-      s.hp--;
-      s.flash = 1.16;
-      s.chain = 0;
-      pulse(s, 'hurt', s.x, s.y);
-      if (!s.hp) {
-        s.phase = 'lost';
-        s.lock = null;
-      }
-    }
+    if (closeBall(s, p)) impact(s);
     return false;
   });
 }

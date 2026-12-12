@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { carrier, shuttle, paints, randomStream } from './ship';
 import { arena } from './arena';
-import { newDuel, moveTo, step, roll, upgrade } from './duel';
+import { newDuel, moveTo, step, roll, upgrade, hold, unleash, cancel } from './duel';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 import { lanes, forks, gateZ, starLane, cross, newFlight } from './flight';
@@ -375,7 +375,7 @@ export function world(canvas, notify, cue = () => {}) {
     frozen = false;
   const keys = new Set();
   function battle() {
-    if (!field) field = arena({ scene, camera, canvas, flare, pilot, trails, ship, escorts });
+    if (!field) field = arena({ scene, camera, canvas, flare, pilot, trails, ship, escorts, sky, vapor });
     fight = newDuel(route);
     mode = 'duel';
     frozen = false;
@@ -412,6 +412,7 @@ export function world(canvas, notify, cue = () => {}) {
     const h = +!!(keys.has('d') || keys.has('ArrowRight')) - +!!(keys.has('a') || keys.has('ArrowLeft'));
     const v = +!!(keys.has('w') || keys.has('ArrowUp')) - +!!(keys.has('s') || keys.has('ArrowDown'));
     if (h || v) moveTo(s, s.goX + h * dt * 6.85, s.goY + v * dt * 5.6);
+    const warning = !!s.storm;
     const hp = s.hp,
       k = s.kills,
       chain = s.chain,
@@ -423,7 +424,8 @@ export function world(canvas, notify, cue = () => {}) {
       keys.clear();
       drag = null;
     }
-    if (phase !== s.phase && s.phase === 'won') cue('up');
+    if (!warning && s.storm) cue('alert');
+    else if (phase !== s.phase && s.phase === 'won') cue('up');
     else if (hp > s.hp) cue('hurt');
     else if (k < s.kills) cue('break');
     else if (chain < s.chain) cue('hit');
@@ -571,6 +573,7 @@ export function world(canvas, notify, cue = () => {}) {
       const { w, unit, vertical, cy } = field.dims();
       if (e.pointerType === 'mouse') moveTo(fight, (e.clientX - w / 2) / unit, (cy - e.clientY) / vertical);
       else moveTo(fight, fight.goX, fight.goY);
+      hold(fight);
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
       report();
       return;
@@ -599,7 +602,14 @@ export function world(canvas, notify, cue = () => {}) {
     if (pointer === e.pointerId) steer(e);
   }
   function release(e) {
-    if (e.pointerId === drag?.id) drag = null;
+    if (e.pointerId === drag?.id) {
+      drag = null;
+      if (fight && !frozen) {
+        if (e.type === 'pointercancel') cancel(fight);
+        else if (unleash(fight)) cue('surge');
+        report();
+      }
+    }
     pointer = null;
   }
   function pause() {
@@ -607,6 +617,7 @@ export function world(canvas, notify, cue = () => {}) {
       if (!['ready', 'live'].includes(fight.phase)) return;
       keys.clear();
       drag = null;
+      cancel(fight);
       frozen = !frozen;
       report();
       return;
@@ -626,6 +637,10 @@ export function world(canvas, notify, cue = () => {}) {
       return;
     }
     if (mode === 'duel') {
+      if (!frozen && e.code === 'KeyX' && !e.repeat) {
+        hold(fight);
+        return;
+      }
       if (e.code === 'Space' && fight.phase === 'live' && !frozen) {
         e.preventDefault();
         if (!e.repeat) dodge();
@@ -645,7 +660,10 @@ export function world(canvas, notify, cue = () => {}) {
       e.preventDefault();
     }
   }
-  const keyUp = (e) => keys.delete(e.key);
+  const keyUp = (e) => {
+    keys.delete(e.key);
+    if (e.code === 'KeyX' && fight && !frozen && !drag && unleash(fight)) cue('surge');
+  };
   canvas.addEventListener('pointerdown', down);
   canvas.addEventListener('pointermove', move);
   canvas.addEventListener('pointerup', release);
