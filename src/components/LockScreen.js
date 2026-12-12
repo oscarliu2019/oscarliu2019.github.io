@@ -21,26 +21,39 @@ function LockScreen({ onUnlock }) {
   return (
     <div className="lock-screen">
       <div className="lock-screen-content">
-        <h1>猪一头23岁生日快乐！永远爱你！</h1>
-        <p className="question">绵绵最喜欢的小猪是谁！（注意标点符号）</p>
-        <form onSubmit={handleSubmit}>
-          <input
-            type="text"
-            value={answer}
-            onChange={(e) => {
-              setAnswer(e.target.value);
-              setError(''); // 清除错误提示当用户开始输入
-            }}
-            placeholder="请输入答案"
-            maxLength="10"
-          />
-          <button type="submit" className="submit-button">确认</button>
-        </form>
-        {error && (
-          <div className="error-message">
-            <span role="img" aria-label="捂脸">🙈</span> {error}
-          </div>
-        )}
+        <div className="park-brand">圆猪乐园</div>
+        <img
+          className="park-cover"
+          src={process.env.PUBLIC_URL + '/images/park-portrait.webp'}
+          alt="吉伊和狮萨一起捧着爱心的纪念摆件"
+        />
+        <div className="park-invite">
+          <h1>猪一头23岁生日快乐！永远爱你！</h1>
+          <p className="question">绵绵最喜欢的小猪是谁！（注意标点符号）</p>
+          <form onSubmit={handleSubmit}>
+            <input
+              type="text"
+              value={answer}
+              onChange={(e) => {
+                setAnswer(e.target.value);
+                setError(''); // 清除错误提示当用户开始输入
+              }}
+              placeholder="请输入答案"
+              maxLength="10"
+            />
+            <button type="submit" className="park-confirm">
+              确认
+            </button>
+          </form>
+          {error && (
+            <div role="alert" className="error-message">
+              <span role="img" aria-label="捂脸">
+                🙈
+              </span>{' '}
+              {error}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -1,202 +1,315 @@
-.game-lobby {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  background-color: #FFB6C1; /* 主色：浅粉 */
-  padding: 20px;
-  box-sizing: border-box;
-  font-family: sans-serif;
-  overflow-x: hidden; /* 防止水平滚动 */
+.park-inner {
+  width: min(100%, 850px);
+  margin: auto;
+  padding: 16px 16px 48px;
 }
-
-.lobby-header {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 30px; /* 保持原有的标题下边距效果 */
-  flex-wrap: wrap; /* 允许换行 */
-}
-
-.lobby-logo {
-  width: 60px; /* 您可以根据实际logo调整 */
-  height: 60px; /* 您可以根据实际logo调整 */
-  margin-right: 15px;
-  object-fit: contain; /* 保持图片比例 */
-}
-
-.lobby-title {
-  color: #87CEFA; /* 辅助色：Chiikawa蓝 */
-  font-size: 2.5em;
-  /* margin-bottom: 30px; */ /* 已移至 .lobby-header */
-  cursor: pointer; /* 为点击彩蛋添加指示 */
-  user-select: none; /* 防止文本被选中 */
-  text-align: center;
-  margin: 10px 0; /* 添加上下边距 */
-}
-
-.secret-message {
-  color: #87CEFA; /* 辅助色：Chiikawa蓝 */
-  font-size: 1.2em;
-  margin-bottom: 20px;
-  animation: fadeInOut 3s forwards;
-  text-align: center;
-}
-
-@keyframes fadeInOut {
-  0% { opacity: 0; transform: translateY(-10px); }
-  20% { opacity: 1; transform: translateY(0); }
-  80% { opacity: 1; transform: translateY(0); }
-  100% { opacity: 0; transform: translateY(-10px); }
-}
-
-.game-entries {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  width: 100%;
-  max-width: 800px;
-  gap: 20px;
-  padding: 0 10px; /* 添加左右内边距 */
-  box-sizing: border-box;
-}
-
-.game-entry {
-  background-color: white;
-  border: 0;
-  padding: 20px;
-  border-radius: 15px;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-  text-align: center;
-  font: inherit;
+.game-lobby button {
+  appearance: none;
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  width: 150px; /* 固定宽度 */
-  height: 180px; /* 固定高度，确保对齐 */
+  touch-action: manipulation;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  touch-action: manipulation; /* 提高触摸响应 */
+  font: inherit;
+  font-weight: 700;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  gap: 7px;
 }
-
-.game-entry:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+.game-lobby button:focus-visible {
+  outline: 3px solid #148679;
+  outline-offset: 2px;
 }
-
-.game-entry:active {
-  transform: translateY(-2px); /* 点击时的反馈 */
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+.game-lobby button:disabled {
+  cursor: default;
 }
-
-.game-entry:focus-visible {
-  outline: 3px solid #397f9b;
-  outline-offset: 3px;
+.park-head,
+.park-row,
+.park-tabs,
+.park-banner,
+.park-surprise {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
-
-.game-icon-img {
-  width: 80px;
-  height: 80px;
-  margin-bottom: 15px;
-  border-radius: 10px;
-  object-fit: cover; /* 确保图片覆盖区域，可能会裁剪 */
-  background-color: #f0f0f0; /* 图片加载前的占位符颜色 */
+.game-lobby .park-title {
+  font-size: 24px;
+  letter-spacing: 1px;
+  font-weight: 900;
+  color: #763740;
 }
-
-.game-entry.locked .game-icon-img {
-  filter: grayscale(80%); /* 使锁定的图标变灰 */
+.game-lobby .park-music {
+  border: 1.5px solid #7b4640;
+  width: 41px;
+  height: 41px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 3px #d59981;
 }
-
-.game-entry p {
-  color: #333;
-  font-weight: bold;
-  font-size: 1.1em;
-  margin: 0;
-  line-height: 1.3; /* 添加行高，提高可读性 */
+.park-space {
+  height: 88px;
 }
-
-.game-entry.locked p {
-  color: #888;
+.park-home .music-controls,
+.park-home .music-progress-container {
+  position: absolute;
+  right: 50%;
+  transform: translateX(50%);
+  width: min(330px, 88vw);
+  max-width: none;
+  box-sizing: border-box;
+  top: 66px;
+  padding: 4px 12px;
 }
-
-.game-entry.locked .gift-box-icon {
-  filter: grayscale(80%);
+.park-home .music-progress-container {
+  top: 116px;
 }
-
-/* 响应式设计 - 移动设备适配 */
-@media (max-width: 768px) {
-  .game-lobby {
-    padding: 15px;
-  }
-  
-  .lobby-title {
-    font-size: 2em;
-    margin: 8px 0;
-  }
-  
-  .lobby-logo {
-    width: 50px;
-    height: 50px;
-    margin-right: 10px;
-  }
-  
-  .game-entries {
-    gap: 15px;
-    max-width: 100%;
-  }
-  
-  .game-entry {
-    width: 140px;
-    height: 160px;
-    padding: 15px;
-  }
-  
-  .game-icon-img {
-    width: 70px;
-    height: 70px;
-    margin-bottom: 10px;
-  }
-  
-  .game-entry p {
-    font-size: 1em;
+.park-home .music-control-button {
+  width: 33px;
+  height: 33px;
+  padding: 3px;
+}
+.park-surprise {
+  position: fixed;
+  top: 75px;
+  padding: 18px;
+  background: #fff6d9;
+  color: #a3394d;
+  border: 2px solid;
+  border-radius: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1003;
+  gap: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px #855d5133;
+}
+.park-banner {
+  position: relative;
+  margin-top: 20px;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: clamp(135px, 27vw, 218px);
+  background: #b4ede8;
+  border: 2px solid #814844;
+  border-radius: 23px;
+  box-shadow: 0 4px #cb846c;
+}
+.park-banner > div {
+  padding: 10px clamp(12px, 3vw, 30px);
+}
+.park-banner:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #fff0bd 0%, #fff0bd 50%, transparent 60%);
+}
+.park-banner > img {
+  position: absolute;
+  z-index: -2;
+  height: 100%;
+  width: 55%;
+  right: -1%;
+  object-fit: cover;
+  object-position: center;
+}
+.park-banner h1 {
+  margin: 0 0 16px;
+  font-size: clamp(16px, 4.9vw, 32px);
+  font-weight: 900;
+  color: #683939;
+  cursor: pointer;
+  letter-spacing: -0.035em;
+  user-select: none;
+}
+.game-lobby button.park-start {
+  background: #d83a5a;
+  color: white;
+  box-shadow: 0 3px #92304a;
+  border-radius: 30px;
+  min-height: 43px;
+  padding: 0 10px 0 14px;
+  gap: 5px;
+  font-size: clamp(13px, 3.7vw, 17px);
+}
+.park-start span {
+  color: #902b3f;
+  background: #fff1c8;
+  padding: 2px 4px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+.park-row {
+  padding: 23px 2px 14px;
+  gap: 10px;
+}
+.park-row button {
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: #a43851;
+  flex-shrink: 0;
+  min-height: 32px;
+}
+.park-row .park-recent {
+  display: block;
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  flex-shrink: 1;
+  color: #77433e;
+  font-size: 15px;
+}
+.park-tabs {
+  gap: 4px;
+  margin-bottom: 16px;
+  justify-content: flex-start;
+}
+.park-tabs button {
+  color: #8c534e;
+  border-radius: 22px;
+  font-size: 14px;
+  flex: 1;
+  max-width: 85px;
+  height: 37px;
+  background: #fffdf5;
+  border: 1px solid #edc5af;
+}
+.park-tabs button[aria-pressed='true'] {
+  background: #7e4146;
+  color: white;
+  border-color: #7e4146;
+}
+.park-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+.park-grid article {
+  position: relative;
+  background: #fffefa;
+  border: 1.5px solid #e1b39d;
+  border-radius: 18px;
+  box-shadow: 0 3px #f0c9b2;
+  transition: transform 0.16s;
+}
+.park-grid .game-entry {
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 3px;
+  border-radius: 16px;
+}
+.park-thumb {
+  width: 100%;
+  aspect-ratio: 1.35;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #ffeadd;
+}
+.park-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.game-entry strong {
+  font-size: 14px;
+  line-height: 1.25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5em;
+  padding-inline: 1px;
+  word-break: normal;
+  text-wrap: balance;
+}
+.game-lobby .park-fav {
+  width: 34px;
+  height: 34px;
+  background: #fffffff2;
+  color: #88534f;
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #74374727;
+}
+.game-lobby .park-fav[aria-pressed='true'] {
+  color: #e53557;
+}
+.park-empty {
+  padding: 28px 10px;
+  text-align: center;
+}
+@media (hover: hover) {
+  .park-grid article:hover {
+    transform: translateY(-3px);
   }
 }
-
-@media (max-width: 480px) {
-  .game-lobby {
-    padding: 10px;
+@media (max-width: 720px) {
+  .park-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 11px;
   }
-  
-  .lobby-title {
-    font-size: 1.8em;
-    margin: 5px 0;
+}
+@media (max-width: 540px) {
+  .park-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 11px 9px;
   }
-  
-  .lobby-logo {
-    width: 40px;
-    height: 40px;
-    margin-right: 8px;
+  .game-entry strong {
+    font-size: 13px;
   }
-  
-  .game-entries {
-    gap: 10px;
+  .park-inner {
+    padding-inline: 12px;
   }
-  
-  .game-entry {
-    width: 120px;
-    height: 140px;
-    padding: 10px;
+  .park-tabs button {
+    font-size: 13px;
   }
-  
-  .game-icon-img {
-    width: 60px;
-    height: 60px;
-    margin-bottom: 8px;
+  .park-banner > img {
+    width: 58%;
+    right: -5%;
   }
-  
-  .game-entry p {
-    font-size: 0.9em;
+  .park-grid .game-entry {
+    padding: 5px;
+  }
+  .game-lobby .park-fav {
+    width: 30px;
+    height: 30px;
+  }
+  .park-row .park-recent {
+    font-size: 14px;
+  }
+}
+@media (max-width: 360px) {
+  .park-inner {
+    padding-inline: 8px;
+  }
+  .park-grid {
+    gap: 9px 6px;
+  }
+  .game-entry strong {
+    font-size: 12px;
+  }
+  .park-banner > div {
+    padding-left: 9px;
+  }
+  .park-banner > img {
+    width: 55%;
+  }
+  .park-banner h1 {
+    font-size: 15px;
+  }
+  .game-lobby button.park-start {
+    padding-inline: 9px;
+    gap: 3px;
   }
 }

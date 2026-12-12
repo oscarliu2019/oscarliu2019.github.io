@@ -15,6 +15,7 @@ import DetectiveGame from './components/DetectiveGame';
 import { getRandomImage } from './config/images'; // 导入获取随机图片的函数
 // import Modal from './components/Modal'; // 稍后会创建和使用
 
+const Catcher = lazy(() => import('./components/catcher/Catcher'));
 const TurtleSoupGame = lazy(() => import('./components/TurtleSoupGame'));
 
 // 音乐列表
@@ -30,6 +31,7 @@ const MUSIC_LIST = [
 ];
 
 const App = () => {
+  const [musicOpen, setMusicOpen] = useState(false);
   const [currentView, setCurrentView] = useState('lockScreen'); // 'lockScreen', 'gameLobby', 'matchThree', 'chiikawaQuiz', 'zhenhuanQuiz', 'blackjackGame', 'sevenGhostGame', 'whatToEatToday', 'duiduipengGame', 'twentyFourGame', 'messageToPig'
   const [lockedMessage, setLockedMessage] = useState('');
   const [lockedImage, setLockedImage] = useState(null); // 新增状态来存储随机图片
@@ -52,14 +54,17 @@ const App = () => {
   };
 
   const handleUnlock = () => {
-    setCurrentView('gameLobby');
+    setCurrentView(window.location.hash === '#catcher' ? 'catcher' : 'gameLobby');
     if (!userInteracted) {
       setUserInteracted(true);
     }
   };
 
   const handleStartGame = (gameId) => {
-    if (gameId === 'matchThree') {
+    setMusicOpen(false);
+    if (gameId === 'catcher') {
+      setCurrentView('catcher');
+    } else if (gameId === 'matchThree') {
       setCurrentView('matchThree');
     } else if (gameId === 'chiikawaQuiz') {
       setCurrentView('chiikawaQuiz');
@@ -110,8 +115,17 @@ const App = () => {
     switch (currentView) {
       case 'lockScreen':
         return <LockScreen onUnlock={handleUnlock} />;
+      case 'catcher':
+        return (
+          <Suspense fallback={<p role="status">娃娃机准备中…</p>}>
+            <Catcher onGoBack={() => {
+              if (window.location.hash === '#catcher') window.history.replaceState(null, '', window.location.pathname + window.location.search);
+              handleQuizGoBack();
+            }} music={isMusicPlaying} toggleMusic={toggleMusic} />
+          </Suspense>
+        );
       case 'gameLobby':
-        return <GameLobby onStartGame={handleStartGame} onShowLockedMessage={handleShowLockedMessage} />;
+        return <GameLobby onStartGame={handleStartGame} onShowLockedMessage={handleShowLockedMessage} onMusic={() => setMusicOpen(v => !v)} musicOpen={musicOpen} />;
       case 'matchThree':
         return <MatchThreeGame onGameOver={handleGameOver} onGoBack={handleQuizGoBack} />;
       case 'chiikawaQuiz':
@@ -160,6 +174,7 @@ const App = () => {
     const audio = audioRef.current;
     if (!audio) return;
 
+    const resetTime = () => { setMusicProgress(0); setCurrentTime(0); };
     const updateProgress = () => {
       if (!isDragging) { // 只有在非拖动状态下才更新进度
         const current = audio.currentTime;
@@ -178,20 +193,11 @@ const App = () => {
     // 添加事件监听器
     audio.addEventListener('timeupdate', updateProgress);
     audio.addEventListener('loadedmetadata', updateProgress);
-    audio.addEventListener('ended', () => {
-      // 音乐结束时，进度重置为0
-      setMusicProgress(0);
-      setCurrentTime(0);
-    });
-
+    audio.addEventListener('ended', resetTime);
     return () => {
-      // 清理事件监听器
       audio.removeEventListener('timeupdate', updateProgress);
       audio.removeEventListener('loadedmetadata', updateProgress);
-      audio.removeEventListener('ended', () => {
-        setMusicProgress(0);
-        setCurrentTime(0);
-      });
+      audio.removeEventListener('ended', resetTime);
     };
   }, [isDragging, currentMusicIndex]); // 依赖拖动状态和当前音乐索引
 
@@ -278,14 +284,15 @@ const App = () => {
     }
   };
 
+  const hidePlayer = currentView === 'catcher' || currentView === 'lockScreen' || (currentView === 'gameLobby' && !musicOpen);
   return (
-    <div className="App">
+    <div className={currentView === 'gameLobby' ? 'App park-home' : 'App'}>
       <audio 
         ref={audioRef} 
         src={process.env.PUBLIC_URL + '/audio/' + MUSIC_LIST[currentMusicIndex].file} 
         loop 
       />
-      <div className="music-controls">
+      <div className="music-controls" style={hidePlayer ? {display: 'none'} : undefined}>
         <button onClick={prevMusic} className="music-control-button prev-button" title="上一首">
           ⏮️
         </button>
@@ -306,7 +313,7 @@ const App = () => {
       </div>
       
       {/* 音乐进度条 */}
-      <div className="music-progress-container">
+      <div className="music-progress-container" style={hidePlayer ? {display: 'none'} : undefined}>
         <div className="music-progress-bar">
           <div 
             className="music-progress-fill" 
@@ -317,7 +324,7 @@ const App = () => {
             min="0"
             max="100"
             value={musicProgress}
-            className="music-progress-slider"
+            className="music-progress-slider" aria-label="播放进度"
             onChange={handleProgressChange}
             onMouseDown={handleMouseDown}
             onMouseUp={handleMouseUp}

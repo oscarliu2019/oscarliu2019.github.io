@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Matter from 'matter-js';
+import { aimProbe } from './pinballAim';
 import { ArrowLeft, CircleStop, Flower2, Gem, Hand, Play, Sparkles } from 'lucide-react';
 import './RockGrassBadgeGame.css';
 
@@ -1108,30 +1109,13 @@ function RockGrassBadgeGame({ onGoBack }) {
       context.restore();
     };
 
+    const trace = aimProbe();
     const drawTrajectory = () => {
       if (runtime.mode !== 'aiming' || !runtime.aiming) return;
-      const start = runtime.launcher;
-      const target = runtime.aiming;
-      const dx = target.x - start.x;
-      const dy = target.y - start.y;
-      const length = Math.max(1, Math.hypot(dx, dy));
-      const direction = { x: dx / length, y: dy / length };
-      let x = start.x;
-      let y = start.y;
-      let vx = direction.x;
-      let vy = direction.y;
       const trajectoryLength = runtime.petId === 'huoshen' ? 18 : runtime.petId === 'shuiling' ? 28 : 36;
-      for (let index = 1; index <= trajectoryLength; index += 1) {
-        x += vx * 18;
-        y += vy * 18;
-        if (x < 24 || x > runtime.width - 24) {
-          vx *= -1;
-          x = clamp(x, 24, runtime.width - 24);
-        }
-        if (y < 24 || y > runtime.height - 24) {
-          vy *= -1;
-          y = clamp(y, 24, runtime.height - 24);
-        }
+      const points = trace(runtime, trajectoryLength);
+      for (let index = 1; index <= points.length; index += 1) {
+        const { x, y, vx, vy } = points[index - 1];
         context.globalAlpha = 1 - index / (trajectoryLength + 3);
         context.fillStyle = selectedPet.color;
         context.beginPath();

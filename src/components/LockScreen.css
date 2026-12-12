@@ -1,74 +1,143 @@
-.lock-screen {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.lock-screen,
+.game-lobby {
+  background-color: #fff5e8;
+  background-image:
+    linear-gradient(90deg, #ffd9ce55 1px, transparent 1px),
+    linear-gradient(#ffd9ce55 1px, transparent 1px),
+    radial-gradient(ellipse at top, #ffebe4, transparent 70%);
+  background-size:
+    26px 26px,
+    26px 26px,
+    100% 100%;
+  color: #593848;
   min-height: 100vh;
-  background-color: #FFB6C1; /* 主色：浅粉 */
-  position: relative;
-  font-family: sans-serif;
-}
-
-.lock-screen-content {
-  background-color: white;
-  padding: 40px;
-  border-radius: 15px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-  text-align: center;
-  width: 90%;
-  max-width: 400px;
-}
-
-.lock-screen-content h1 {
-  color: #87CEFA; /* 辅助色：Chiikawa蓝 */
-  margin-bottom: 10px;
-  font-size: 2em;
-}
-
-.lock-screen-content .question {
-  color: #555;
-  margin-bottom: 20px;
-  font-size: 1.1em;
-}
-
-.lock-screen-content input[type="text"] {
-  width: calc(100% - 22px); /* 减去padding和border */
-  padding: 10px;
-  margin-bottom: 20px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  font-size: 1em;
+  min-height: 100dvh;
+  font-family: 'PingFang SC', system-ui, sans-serif;
   box-sizing: border-box;
 }
-
-.submit-button {
-  background-color: #FFB6C1; /* 主色：浅粉 */
-  color: white;
-  border: none;
-  padding: 12px 25px;
-  border-radius: 25px; /* 圆形按钮 */
-  font-size: 1.1em;
-  cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.1s ease;
+.lock-screen *,
+.game-lobby * {
+  box-sizing: border-box;
 }
-
-.submit-button:hover {
-  background-color: #f8a5b0;
-}
-
-.submit-button:active {
-  transform: scale(0.95); /* 按钮按压效果 */
-}
-
-.error-message {
-  margin-top: 15px;
-  color: red;
-  font-size: 0.9em;
+.lock-screen {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 24px 14px;
 }
-
-.error-message span[role="img"] {
-  margin-right: 5px;
-  font-size: 1.2em;
+.lock-screen-content {
+  background: #fffcf6;
+  width: min(100%, 427px);
+  border: 2px solid #743f48;
+  box-shadow:
+    0 5px #a35a58,
+    0 18px 48px #c56b5224;
+  border-radius: 32px;
+  overflow: hidden;
+  text-align: center;
+}
+.park-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1800/1230;
+  object-fit: cover;
+}
+.park-brand {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  letter-spacing: 0.08em;
+  font-size: 25px;
+  font-weight: 900;
+  color: #843744;
+  padding: 13px 0;
+}
+.park-brand:before,
+.park-brand:after {
+  content: '✦';
+  font-size: 18px;
+  color: #ffa13b;
+}
+.park-invite {
+  position: relative;
+  border-top: 2px dashed #efb9ad;
+  padding: 24px clamp(14px, 5vw, 30px) 26px;
+}
+.park-invite:before,
+.park-invite:after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  background: #ffeadf;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 2px solid #b56054;
+}
+.park-invite:before {
+  left: -13px;
+}
+.park-invite:after {
+  right: -13px;
+}
+.lock-screen h1 {
+  color: #a83350;
+  margin: 0 0 8px;
+  font-size: clamp(16px, 4.8vw, 21px);
+  font-weight: 850;
+  letter-spacing: 0.02em;
+}
+.lock-screen .question {
+  font-size: clamp(12px, 3.5vw, 15px);
+  color: #795051;
+  margin: 0 0 20px;
+}
+.lock-screen form {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.lock-screen input {
+  font-size: 16px;
+  width: 0;
+  flex: 1;
+  border-radius: 16px;
+  border: 1.5px solid #dab8a9;
+  padding: 12px 14px;
+  background: white;
+  color: #593848;
+}
+.lock-screen input:focus {
+  outline: 2px solid #f29887;
+}
+.lock-screen .park-confirm {
+  border-radius: 16px;
+  background: #db4866;
+  border: 1px solid #b54359;
+  box-shadow: 0 3px #a72c46;
+  color: #fff;
+  cursor: pointer;
+  font: 800 16px system-ui;
+  padding: 11px 24px;
+}
+.lock-screen .park-confirm:active {
+  transform: translateY(2px);
+}
+.lock-screen .error-message {
+  color: #b72746;
+  margin-top: 12px;
+}
+@media (max-height: 600px) {
+  .lock-screen {
+    padding-block: 8px;
+  }
+  .park-cover {
+    max-height: 33vh;
+    object-position: center 55%;
+  }
+  .park-brand {
+    padding: 6px;
+  }
 }
